@@ -753,6 +753,27 @@
   </div>
 </div>
 
+<div class="modal-bg" id="modal-remedio-rapido">
+  <div class="modal">
+    <button class="modal-close" onclick="fecharModal('modal-remedio-rapido')">✕</button>
+    <div class="modal-title">💊 Adicionar remédio</div>
+    <input type="hidden" id="rr-child">
+    <input type="hidden" id="rr-doenca-id">
+    <label>Nome do remédio</label>
+    <input type="text" id="rr-nome" placeholder="Ex: Dipirona, Ibuprofeno...">
+    <label>Dose <span style="font-weight:400">(opcional)</span></label>
+    <input type="text" id="rr-dose" placeholder="Ex: 2ml, 1 comprimido, 15 gotas">
+    <label>Horário <span style="font-weight:400">(opcional)</span></label>
+    <input type="text" id="rr-hora" placeholder="Ex: 08:00, de 6 em 6h">
+    <label>Duração <span style="font-weight:400">(opcional)</span></label>
+    <input type="text" id="rr-duracao" placeholder="Ex: 3 dias, até melhorar">
+    <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="btn btn-outline" onclick="fecharModal('modal-remedio-rapido')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarRemedioRapido()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg" id="modal-edit-doenca">
   <div class="modal">
     <button class="modal-close" onclick="fecharModal('modal-edit-doenca')">✕</button>
@@ -2147,7 +2168,8 @@ function renderDoencasChild(child){
       ${r.registradoPor?`<div style="margin-bottom:6px;"><span class="meta-tag">📱 ${r.registradoPor}</span></div>`:''}
       ${(r.remedios&&r.remedios.length)?r.remedios.map(m=>`<div class="med-item"><div class="med-icon">💊</div><div class="med-info"><div class="med-name">${m.nome}</div><div class="med-detail">${[m.dose,m.hora,m.duracao].filter(Boolean).join(' · ')}</div></div></div>`).join(''):''}
       ${renderTempLog(r.temperaturas)}
-      <div style="margin-top:10px;">
+      <div style="margin-top:10px;display:flex;gap:8px;">
+        <button class="btn-temp" onclick="abrirModalRemedioRapido('${child}',${r.id})">💊 + Remédio</button>
         <button class="btn-temp" onclick="abrirModalTemperatura('${child}',${r.id})">🌡️ + Temperatura</button>
       </div>
     </div>`).join('');
@@ -2245,6 +2267,37 @@ function deletarTemperatura(child, doencaId, tempId) {
 }
 
 
+
+// ── REMÉDIO RÁPIDO ────────────────────────────────────
+
+function abrirModalRemedioRapido(child, doencaId) {
+  document.getElementById('rr-child').value    = child;
+  document.getElementById('rr-doenca-id').value = doencaId;
+  document.getElementById('rr-nome').value     = '';
+  document.getElementById('rr-dose').value     = '';
+  document.getElementById('rr-hora').value     = '';
+  document.getElementById('rr-duracao').value  = '';
+  document.getElementById('modal-remedio-rapido').classList.add('open');
+}
+
+function salvarRemedioRapido() {
+  var child    = document.getElementById('rr-child').value;
+  var doencaId = Number(document.getElementById('rr-doenca-id').value);
+  var nome     = document.getElementById('rr-nome').value.trim();
+  var dose     = document.getElementById('rr-dose').value.trim();
+  var hora     = document.getElementById('rr-hora').value.trim();
+  var duracao  = document.getElementById('rr-duracao').value.trim();
+  if (!nome) { showToast('Informe o nome do remédio'); return; }
+  var episodio = ((window.ST[child] && window.ST[child].doencas) || []).find(function(x){ return x.id === doencaId; });
+  if (!episodio) return;
+  episodio.remedios = episodio.remedios || [];
+  episodio.remedios.push({ nome: nome, dose: dose||null, hora: hora||null, duracao: duracao||null });
+  window.saveState().then(function() {
+    showToast('💊 ' + nome + ' adicionado!');
+    fecharModal('modal-remedio-rapido');
+    renderDoencas();
+  });
+}
 
 // ── COMPARATIVO ───────────────────────────────────────
 function renderComparativo() {
