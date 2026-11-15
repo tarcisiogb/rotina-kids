@@ -2128,7 +2128,7 @@ function renderDoencas(){renderDoencasChild('lucas');renderDoencasChild('clara')
 
 function renderDoencasChild(child){
   const nome=child==='lucas'?'👦 Lucas':'👧 Clara';
-  const regs=[...(window.ST[child]?.doencas||[])].sort((a,b)=>(b.inicio||'').localeCompare(a.inicio||'')).slice(0,10);
+  const regs=[...((window.ST[child]&&window.ST[child].doencas)||[])].sort((a,b)=>(b.inicio||'').localeCompare(a.inicio||'')).slice(0,10);
   const el=document.getElementById('list-doencas-'+child);
   if(!regs.length){el.innerHTML=`<div class="empty"><div class="empty-icon">✅</div><p>${nome} sem episódios registrados.</p></div>`;return;}
   el.innerHTML=regs.map(r=>`
@@ -2145,7 +2145,7 @@ function renderDoencasChild(child){
       <div style="font-size:12px;color:var(--muted);margin:4px 0 8px;">📅 ${fmtDate(r.inicio)}${r.fim?' → '+fmtDate(r.fim):' (sem data de fim)'}</div>
       ${r.obs?`<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">${r.obs}</div>`:''}
       ${r.registradoPor?`<div style="margin-bottom:6px;"><span class="meta-tag">📱 ${r.registradoPor}</span></div>`:''}
-      ${r.remedios?.length?r.remedios.map(m=>`<div class="med-item"><div class="med-icon">💊</div><div class="med-info"><div class="med-name">${m.nome}</div><div class="med-detail">${[m.dose,m.hora,m.duracao].filter(Boolean).join(' · ')}</div></div></div>`).join(''):''}
+      ${(r.remedios&&r.remedios.length)?r.remedios.map(m=>`<div class="med-item"><div class="med-icon">💊</div><div class="med-info"><div class="med-name">${m.nome}</div><div class="med-detail">${[m.dose,m.hora,m.duracao].filter(Boolean).join(' · ')}</div></div></div>`).join(''):''}
       ${renderTempLog(r.temperaturas)}
       <div style="margin-top:10px;">
         <button class="btn-temp" onclick="abrirModalTemperatura('${child}',${r.id})">🌡️ + Temperatura</button>
@@ -2180,7 +2180,7 @@ function renderTempLog(temps) {
     html += '<span class="temp-valor ' + cls + '">' + tempLabel(Number(t.valor)) + ' ' + Number(t.valor).toFixed(1) + '°C</span>';
     html += '<span class="temp-hora">' + hora + '</span>';
     if (t.obs) html += '<span class="temp-obs-txt">' + t.obs + '</span>';
-    html += '<button class="btn-del" onclick="deletarTemperatura('' + t._child + '',' + t._doencaId + ',' + t.id + ')">✕</button>';
+    html += '<button class="btn-del" onclick="deletarTemperatura(\''+t._child+'\','+t._doencaId+','+t.id+')">✕</button>';
     html += '</div>';
   });
   html += '</div>';
