@@ -212,6 +212,27 @@
     .corr-block-title{font-size:14px;font-weight:600;margin-bottom:2px;}
     .corr-block-sub{font-size:11px;color:var(--muted);margin-bottom:8px;}
     .corr-empty{font-size:12px;color:var(--muted);font-style:italic;padding:8px 0;}
+
+    /* ── Temperatura ───────────────────────────────────────── */
+    .temp-log { margin-top:8px; display:flex; flex-direction:column; gap:4px; }
+    .temp-entry {
+      display:flex; align-items:center; gap:8px;
+      font-size:12px; padding:5px 10px; border-radius:8px;
+      background:var(--bg);
+    }
+    .temp-valor { font-weight:700; font-size:14px; min-width:52px; }
+    .temp-normal  { color:#2D6A4F; }
+    .temp-sub     { color:#D97706; }
+    .temp-febre   { color:#C0392B; }
+    .temp-hora    { color:var(--muted); flex:1; }
+    .temp-obs-txt { color:var(--muted); font-style:italic; }
+    .btn-temp {
+      font-size:11px; padding:4px 10px; border-radius:20px;
+      border:1px solid var(--amber); color:var(--amber);
+      background:var(--amber-l); cursor:pointer; font-weight:600;
+      white-space:nowrap;
+    }
+    .btn-temp:active { opacity:.75; }
   </style>
 </head>
 <body>
@@ -600,6 +621,57 @@
   </div>
 </div>
 
+<!-- MODAL EDITAR TELA -->
+<div class="modal-bg" id="modal-edit-tela">
+  <div class="modal">
+    <button class="modal-close" onclick="fecharModal('modal-edit-tela')">✕</button>
+    <div class="modal-title">✏️ Editar sessão de tela</div>
+    <input type="hidden" id="edit-tela-child">
+    <input type="hidden" id="edit-tela-id">
+
+    <label>Dispositivo</label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;" id="edit-tela-devices">
+      <button class="tela-pill" onclick="selectETDeviceEdit('TV',this)">📺 TV</button>
+      <button class="tela-pill" onclick="selectETDeviceEdit('Tablet',this)">📲 Tablet</button>
+      <button class="tela-pill" onclick="selectETDeviceEdit('Celular',this)">📱 Celular</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+      <div style="min-width:0;">
+        <label style="margin-top:0;">🌙 Início</label>
+        <input type="datetime-local" id="edit-tela-inicio" style="font-size:11px;padding:8px 6px;">
+      </div>
+      <div style="min-width:0;">
+        <label style="margin-top:0;">☀️ Fim</label>
+        <input type="datetime-local" id="edit-tela-fim" style="font-size:11px;padding:8px 6px;">
+      </div>
+    </div>
+
+    <label>Atividade</label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;" id="edit-tela-atividades">
+      <button class="tela-pill" onclick="selectETAtvEdit('Assistir desenho',this)">🎨 Desenho</button>
+      <button class="tela-pill" onclick="selectETAtvEdit('Assistir outro conteúdo',this)">🎬 Outro conteúdo</button>
+      <button class="tela-pill" onclick="selectETAtvEdit('Ver fotos e vídeos',this)">📷 Fotos e vídeos</button>
+      <button class="tela-pill" onclick="selectETAtvEdit('Outro',this)">➕ Outro</button>
+    </div>
+
+    <label>Quem deixou <span style="font-weight:400">(opcional)</span></label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;" id="edit-tela-quem">
+      <button class="tela-pill" onclick="selectETQuemEdit('Aline',this)">🧑‍🦱 Aline</button>
+      <button class="tela-pill" onclick="selectETQuemEdit('Tarcísio',this)">👨 Tarcísio</button>
+      <button class="tela-pill" onclick="selectETQuemEdit('Outro',this)">👤 Outro</button>
+    </div>
+
+    <label>Observação</label>
+    <textarea id="edit-tela-obs" rows="2"></textarea>
+
+    <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="btn btn-outline" onclick="fecharModal('modal-edit-tela')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarEdicaoTela()">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL EDITAR CRESCIMENTO -->
 <div class="modal-bg" id="modal-edit-cresc">
   <div class="modal">
@@ -660,6 +732,27 @@
 </div>
 
 <!-- MODAL EDITAR DOENÇA -->
+
+<!-- MODAL TEMPERATURA -->
+<div class="modal-bg" id="modal-temperatura">
+  <div class="modal">
+    <button class="modal-close" onclick="fecharModal('modal-temperatura')">✕</button>
+    <div class="modal-title">🌡️ Registrar temperatura</div>
+    <input type="hidden" id="temp-doenca-child">
+    <input type="hidden" id="temp-doenca-id">
+    <label>Temperatura (°C)</label>
+    <input type="number" id="inp-temp-valor" step="0.1" min="34" max="42" placeholder="Ex: 38.5">
+    <label>Horário</label>
+    <input type="datetime-local" id="inp-temp-hora">
+    <label>Observação <span style="font-weight:400">(opcional)</span></label>
+    <input type="text" id="inp-temp-obs" placeholder="Ex: após Dipirona, antes de dormir...">
+    <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="btn btn-outline" onclick="fecharModal('modal-temperatura')">Cancelar</button>
+      <button class="btn btn-amber" onclick="salvarTemperatura()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg" id="modal-edit-doenca">
   <div class="modal">
     <button class="modal-close" onclick="fecharModal('modal-edit-doenca')">✕</button>
@@ -742,8 +835,16 @@
     <input type="hidden" id="encerrar-sessao-id">
     <input type="hidden" id="encerrar-child">
 
-    <label>Horário de fim <span style="font-weight:400">(pré-preenchido com agora)</span></label>
-    <input type="datetime-local" id="et-fim">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div style="min-width:0;">
+        <label style="margin-top:0;">🌙 Início <span style="font-weight:400;font-size:10px;">(ajuste se necessário)</span></label>
+        <input type="datetime-local" id="et-inicio" style="font-size:11px;padding:8px 6px;">
+      </div>
+      <div style="min-width:0;">
+        <label style="margin-top:0;">☀️ Fim <span style="font-weight:400;font-size:10px;">(pré-preenchido)</span></label>
+        <input type="datetime-local" id="et-fim" style="font-size:11px;padding:8px 6px;">
+      </div>
+    </div>
 
     <label>Atividade</label>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;" id="et-atividades">
@@ -1145,25 +1246,18 @@ function confirmarIniciarTela() {
 
   window.ST.telaAberta = window.ST.telaAberta || [];
   var sessaoId = Date.now();
+  var nova = { id: sessaoId, device: window._itDevice, quem: window._itQuem, lucas: null, clara: null };
 
   if(window._itChild === 'ambos') {
-    // Cria sessão compartilhada com ambos iniciando juntos
-    window.ST.telaAberta.push({
-      id: sessaoId, device: window._itDevice, quem: window._itQuem,
-      lucas: { inicio, fim: null },
-      clara: { inicio, fim: null }
-    });
+    nova.lucas = { inicio: inicio, fim: null };
+    nova.clara = { inicio: inicio, fim: null };
+  } else if(window._itChild === 'lucas') {
+    nova.lucas = { inicio: inicio, fim: null };
   } else {
-    // Verifica se há sessão aberta no mesmo device para adicionar
-    var sessaoExistente = window.ST.telaAberta.find(function(s){
-      return s.device===window._itDevice && !s[window._itChild===undefined?'x':window._itChild]?.fim===false;
-    });
-    window.ST.telaAberta.push({
-      id: sessaoId, device: window._itDevice, quem: window._itQuem,
-      lucas: window._itChild==='lucas' ? { inicio, fim: null } : null,
-      clara: window._itChild==='clara' ? { inicio, fim: null } : null
-    });
+    nova.clara = { inicio: inicio, fim: null };
   }
+
+  window.ST.telaAberta.push(nova);
 
   window.saveState().then(function(){
     showToast('▶ Sessão iniciada!');
@@ -1192,6 +1286,9 @@ function abrirModalEncerrar(sessaoId, child) {
   var s = (window.ST.telaAberta||[]).find(function(x){return x.id===sessaoId;});
   var nome = child==='lucas'?'Lucas':'Clara';
   document.getElementById('encerrar-tela-title').textContent = '⏹ Encerrar — '+nome+(s?' · '+s.device:'');
+  // Preencher início com o horário registrado para esta criança (editável)
+  var inicioChild = s && s[child] ? s[child].inicio : '';
+  document.getElementById('et-inicio').value = inicioChild ? inicioChild.slice(0,16) : localISOStringNow();
   document.getElementById('et-fim').value = localISOStringNow();
   document.getElementById('et-obs').value = '';
   document.querySelectorAll('#et-atividades .tela-pill').forEach(function(b){b.classList.remove('on');});
@@ -1222,16 +1319,18 @@ function confirmarEncerrarTela() {
   var s = (window.ST.telaAberta||[]).find(function(x){return x.id===sessaoId;});
   if(!s || !s[child]) return;
 
+  var inicio = document.getElementById('et-inicio').value || s[child].inicio;
+  s[child].inicio = inicio; // atualiza início se foi ajustado
   s[child].fim = fim;
 
   // Calcular duração em minutos
-  var durMin = Math.round((new Date(fim)-new Date(s[child].inicio))/60000);
+  var durMin = Math.round((new Date(fim)-new Date(inicio))/60000);
 
   // Salvar no array de tela da criança
   window.ST[child].tela = window.ST[child].tela || [];
   window.ST[child].tela.unshift({
     id: Date.now(),
-    inicio: s[child].inicio,
+    inicio: inicio,
     fim,
     device: s.device,
     atividade: atv,
@@ -1472,46 +1571,68 @@ function deletarTela(child, id) {
   window.saveState().then(function(){ showToast('Registro removido'); });
 }
 
+window._etDeviceEdit = null;
+window._etAtvEdit    = null;
+window._etQuemEdit   = null;
+
+function selectETDeviceEdit(d, el) {
+  window._etDeviceEdit = d;
+  document.querySelectorAll('#edit-tela-devices .tela-pill').forEach(function(b){b.classList.remove('on');});
+  el.classList.add('on');
+}
+function selectETAtvEdit(a, el) {
+  window._etAtvEdit = a;
+  document.querySelectorAll('#edit-tela-atividades .tela-pill').forEach(function(b){b.classList.remove('on');});
+  el.classList.add('on');
+}
+function selectETQuemEdit(q, el) {
+  window._etQuemEdit = window._etQuemEdit===q ? null : q;
+  document.querySelectorAll('#edit-tela-quem .tela-pill').forEach(function(b){b.classList.remove('on');});
+  if(window._etQuemEdit) el.classList.add('on');
+}
+
 function editarTela(child, id) {
-  const r = (window.ST[child].tela||[]).find(function(x){return x.id===id;});
+  var r = (window.ST[child].tela||[]).find(function(x){return x.id===id;});
   if (!r) return;
-  // Reusar modal simples — preencher campos e reabrir
-  selectTelaChild(child);
-  window._telaDevice    = r.device;
-  window._telaAtividade = r.atividade;
-  document.querySelectorAll('#tela-devices .tela-pill').forEach(function(b){
-    b.classList.toggle('on', b.textContent.includes(r.device));
+  document.getElementById('edit-tela-child').value  = child;
+  document.getElementById('edit-tela-id').value     = id;
+  document.getElementById('edit-tela-inicio').value = r.inicio ? r.inicio.slice(0,16) : '';
+  document.getElementById('edit-tela-fim').value    = r.fim    ? r.fim.slice(0,16)    : '';
+  document.getElementById('edit-tela-obs').value    = r.obs    || '';
+
+  window._etDeviceEdit = r.device || null;
+  window._etAtvEdit    = r.atividade || null;
+  window._etQuemEdit   = r.quem || null;
+
+  document.querySelectorAll('#edit-tela-devices .tela-pill').forEach(function(b){
+    b.classList.toggle('on', b.textContent.includes(r.device||''));
   });
-  document.querySelectorAll('#tela-atividades .tela-pill').forEach(function(b){
-    b.classList.toggle('on', b.textContent.includes(r.atividade.split(' ')[0]));
+  document.querySelectorAll('#edit-tela-atividades .tela-pill').forEach(function(b){
+    b.classList.toggle('on', r.atividade && b.textContent.includes(r.atividade.split(' ')[0]));
   });
-  document.getElementById('inp-tela-inicio').value = r.inicio ? r.inicio.slice(0,16) : '';
-  document.getElementById('inp-tela-fim').value    = r.fim    ? r.fim.slice(0,16)    : '';
-  document.getElementById('inp-tela-obs').value    = r.obs    || '';
-  // Preencher quem
-  window._telaQuem = r.quem || null;
-  document.querySelectorAll('#tela-quem-btns .tela-pill').forEach(function(b){
-    b.classList.toggle('on', b.textContent.trim().includes(window._telaQuem||'__NONE__'));
+  document.querySelectorAll('#edit-tela-quem .tela-pill').forEach(function(b){
+    b.classList.toggle('on', r.quem && b.textContent.includes(r.quem));
   });
-  // Deletar o antigo e salvar novo ao confirmar (simples)
-  window._telaEditId = id;
-  window._telaEditChild = child;
-  showToast('Edite os campos e salve novamente');
-  // Mudar botão salvar para atualizar
-  const btn = document.querySelector('#sec-tela .btn');
-  if (btn) {
-    btn.textContent = '💾 Atualizar sessão';
-    btn.onclick = function() {
-      // Deletar o antigo
-      window.ST[window._telaEditChild].tela = (window.ST[window._telaEditChild].tela||[]).filter(function(x){return x.id!==window._telaEditId;});
-      // Salvar novo
-      registrarTela();
-      btn.textContent = '💾 Salvar sessão';
-      btn.onclick = registrarTela;
-    };
-  }
-  // Scroll para o topo da aba
-  document.getElementById('sec-tela').scrollIntoView({behavior:'smooth'});
+  document.getElementById('modal-edit-tela').classList.add('open');
+}
+
+function salvarEdicaoTela() {
+  var child  = document.getElementById('edit-tela-child').value;
+  var id     = Number(document.getElementById('edit-tela-id').value);
+  var inicio = document.getElementById('edit-tela-inicio').value;
+  var fim    = document.getElementById('edit-tela-fim').value;
+  var obs    = document.getElementById('edit-tela-obs').value.trim();
+  var r = (window.ST[child].tela||[]).find(function(x){return x.id===id;});
+  if(!r) return;
+  r.device    = window._etDeviceEdit || r.device;
+  r.atividade = window._etAtvEdit    || r.atividade;
+  r.quem      = window._etQuemEdit;
+  r.inicio    = inicio || r.inicio;
+  r.fim       = fim    || r.fim;
+  r.obs       = obs;
+  if(r.inicio && r.fim) r.duracaoMin = Math.round((new Date(r.fim)-new Date(r.inicio))/60000);
+  window.saveState().then(function(){ showToast('✓ Registro atualizado!'); renderTela(); });
+  fecharModal('modal-edit-tela');
 }
 
 // ── SONO ALERTS ───────────────────────────────────────
@@ -2025,10 +2146,105 @@ function renderDoencasChild(child){
       ${r.obs?`<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">${r.obs}</div>`:''}
       ${r.registradoPor?`<div style="margin-bottom:6px;"><span class="meta-tag">📱 ${r.registradoPor}</span></div>`:''}
       ${r.remedios?.length?r.remedios.map(m=>`<div class="med-item"><div class="med-icon">💊</div><div class="med-info"><div class="med-name">${m.nome}</div><div class="med-detail">${[m.dose,m.hora,m.duracao].filter(Boolean).join(' · ')}</div></div></div>`).join(''):''}
+      ${renderTempLog(r.temperaturas)}
+      <div style="margin-top:10px;">
+        <button class="btn-temp" onclick="abrirModalTemperatura('${child}',${r.id})">🌡️ + Temperatura</button>
+      </div>
     </div>`).join('');
 }
 
 function deletarDoenca(child,id){window.ST[child].doencas=window.ST[child].doencas.filter(r=>r.id!==id);window.saveState().then(()=>showToast('Registro removido'));}
+
+// ── TEMPERATURA ───────────────────────────────────────────────
+
+function tempClasse(v) {
+  if (v >= 38.0) return 'temp-febre';
+  if (v >= 37.5) return 'temp-sub';
+  return 'temp-normal';
+}
+
+function tempLabel(v) {
+  if (v >= 38.0) return '🔴';
+  if (v >= 37.5) return '🟡';
+  return '🟢';
+}
+
+function renderTempLog(temps) {
+  if (!temps || !temps.length) return '';
+  var itens = temps.slice().sort(function(a,b){ return (b.hora||'').localeCompare(a.hora||''); });
+  var html = '<div class="temp-log">';
+  itens.forEach(function(t) {
+    var cls = tempClasse(Number(t.valor));
+    var hora = t.hora ? new Date(t.hora).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
+    html += '<div class="temp-entry">';
+    html += '<span class="temp-valor ' + cls + '">' + tempLabel(Number(t.valor)) + ' ' + Number(t.valor).toFixed(1) + '°C</span>';
+    html += '<span class="temp-hora">' + hora + '</span>';
+    if (t.obs) html += '<span class="temp-obs-txt">' + t.obs + '</span>';
+    html += '<button class="btn-del" onclick="deletarTemperatura('' + t._child + '',' + t._doencaId + ',' + t.id + ')">✕</button>';
+    html += '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function abrirModalTemperatura(child, doencaId) {
+  document.getElementById('temp-doenca-child').value = child;
+  document.getElementById('temp-doenca-id').value    = doencaId;
+  document.getElementById('inp-temp-valor').value    = '';
+  document.getElementById('inp-temp-obs').value      = '';
+  // pré-preencher hora com agora
+  var agora = new Date();
+  var pad = function(n){ return String(n).padStart(2,'0'); };
+  var dt = agora.getFullYear() + '-' + pad(agora.getMonth()+1) + '-' + pad(agora.getDate())
+         + 'T' + pad(agora.getHours()) + ':' + pad(agora.getMinutes());
+  document.getElementById('inp-temp-hora').value = dt;
+  document.getElementById('modal-temperatura').classList.add('open');
+}
+
+function salvarTemperatura() {
+  var child    = document.getElementById('temp-doenca-child').value;
+  var doencaId = Number(document.getElementById('temp-doenca-id').value);
+  var valor    = document.getElementById('inp-temp-valor').value.trim().replace(',','.');
+  var hora     = document.getElementById('inp-temp-hora').value;
+  var obs      = document.getElementById('inp-temp-obs').value.trim();
+
+  if (!valor || isNaN(Number(valor))) { showToast('Informe a temperatura'); return; }
+  var v = Number(valor);
+  if (v < 34 || v > 42) { showToast('Temperatura fora do intervalo (34–42°C)'); return; }
+
+  var doencas = window.ST[child] && window.ST[child].doencas;
+  var episodio = doencas && doencas.find(function(x){ return x.id === doencaId; });
+  if (!episodio) return;
+
+  episodio.temperaturas = episodio.temperaturas || [];
+  episodio.temperaturas.push({
+    id: Date.now(),
+    _child: child,
+    _doencaId: doencaId,
+    valor: v,
+    hora: hora || null,
+    obs: obs || null
+  });
+
+  window.saveState().then(function() {
+    var label = v >= 38 ? '🔴 Febre!' : v >= 37.5 ? '🟡 Subfebril' : '🟢 Normal';
+    showToast('🌡️ ' + v.toFixed(1) + '°C registrado — ' + label);
+    fecharModal('modal-temperatura');
+    renderDoencas();
+  });
+}
+
+function deletarTemperatura(child, doencaId, tempId) {
+  var episodio = (window.ST[child] && window.ST[child].doencas || []).find(function(x){ return x.id === doencaId; });
+  if (!episodio || !episodio.temperaturas) return;
+  episodio.temperaturas = episodio.temperaturas.filter(function(t){ return t.id !== tempId; });
+  window.saveState().then(function() {
+    showToast('Medição removida');
+    renderDoencas();
+  });
+}
+
+
 
 // ── COMPARATIVO ───────────────────────────────────────
 function renderComparativo() {
