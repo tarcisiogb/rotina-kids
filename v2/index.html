@@ -417,6 +417,7 @@
     <div class="tab"    onclick="tab('vacinas',this)">💉 Vacinas</div>
     <div class="tab"    onclick="tab('consultas',this)">🩺 Consultas</div>
     <div class="tab"    onclick="tab('voce',this)">💜 Você</div>
+    <div class="tab"    onclick="tab('importar',this)">📥 Importar</div>
     <div class="tab"    onclick="tab('familia',this)">👪 Família</div>
   </div>
 
@@ -449,6 +450,7 @@
   <div id="sec-vacinas" class="sec"><div id="vacinas-conteudo"></div></div>
   <div id="sec-consultas" class="sec"><div id="consultas-conteudo"></div></div>
   <div id="sec-voce" class="sec"><div id="voce-conteudo"></div></div>
+  <div id="sec-importar" class="sec"><div id="importar-conteudo"></div></div>
   <div id="sec-familia" class="sec"></div>
 
   <!-- SAÚDE -->
@@ -6121,6 +6123,155 @@ function renderTend(){
 (function(){ var m = $('modal-vac'), m2 = $('modal-cons'); [m,m2,$('mais-bg')].forEach(function(x){ if(x) x.addEventListener('click',function(e){ if(e.target===x) x.classList.remove('open'); }); }); })();
 
 </script>
-<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.3-fase4 · 2026.12.13e</div>
+<script>
+// ═══ Importação de histórico do Napper (CSV) ═══
+var _imp = { kid:null, res:null, nome:'' };
+function csvParse(t){
+  var rows=[], r=[], f='', q=false;
+  for (var i=0;i<t.length;i++){ var c=t[i];
+    if (q){ if (c==='"'){ if (t[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if (c==='"') q=true;
+    else if (c===','){ r.push(f); f=''; }
+    else if (c==='\n'||c==='\r'){ if (c==='\r'&&t[i+1]==='\n') i++; r.push(f); f=''; if (r.length>1||r[0]!=='') rows.push(r); r=[]; }
+    else f+=c;
+  }
+  if (f!==''||r.length){ r.push(f); rows.push(r); }
+  return rows;
+}
+function napperMin(s){ var ms = new Date(s).getTime(); return isNaN(ms) ? null : Math.round(ms/60000)*60000; }
+function napperLoc(ms){ var d=new Date(ms); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+function napperComo(v){ return ({NURSING:'peito',BOTTLE:'mamadeira',HELD:'colo',CRIB:'cama',BED:'cama',STROLLER:'carrinho',CAR:'carro',ROCKING:'balanco',NEXT_TO_ME:'lado'})[v]||null; }
+function napperParse(texto, kid){
+  var rows = csvParse(texto.replace(/^﻿/,'')); if (rows.length<2) return { erro:'Arquivo vazio ou fora do formato.' };
+  var h = rows[0], ix = {}; h.forEach(function(n,i){ ix[n.trim()]=i; });
+  if (ix.start==null || ix.category==null) return { erro:'Não parece um arquivo de exportação do Napper (faltam as colunas start e category).' };
+  var g = function(r,n){ return ix[n]==null ? '' : (r[ix[n]]||'').trim(); };
+  var ev = [];
+  rows.slice(1).forEach(function(r){ var a = napperMin(g(r,'start')); if (a==null) return; var b = napperMin(g(r,'end')); ev.push({ cat:g(r,'category').toUpperCase(), a:a, b:b==null?a:b, r:r, g:function(n){return g(r,n);} }); });
+  ev.sort(function(x,y){return x.a-y.a;});
+  var o = (window.ST[kid]||{}), H = 3600000;
+  var ja = { sono:{}, mamadas:{}, fraldas:{}, eventos:{} };
+  (o.sono||[]).forEach(function(s){ getNorma(s).ciclos.forEach(function(c){ if(c.dormiu) ja.sono[c.dormiu.slice(0,16)]=1; }); });
+  ['mamadas','fraldas','eventos'].forEach(function(c){ (o[c]||[]).forEach(function(x){ ja[c][(x.tipo||'')+'|'+(x.hora||'').slice(0,16)]=1; }); });
+  var out = { sono:[], mamadas:[], fraldas:[], eventos:[] }, dup = 0, ign = {}, avisos = [], usados = {}, nid = 0;
+  var id = function(ms){ var v = ms*10 + (nid++ % 10); while (usados[v]) v++; usados[v]=1; return v; };
+  var obs = function(e){ var c = e.g('comment'); return c ? c : ''; };
+  var pushSono = function(ciclos, ms, comentario){
+    var cs = ciclos.filter(function(c){return c.b>c.a;}); if (!cs.length) return;
+    var key = napperLoc(cs[0].a); if (ja.sono[key]) { dup++; return; }
+    var tot = cs.reduce(function(s,c){return s+(c.b-c.a)/H;},0);
+    out.sono.push({ id:id(ms), data:key.slice(0,10), ciclos:cs.map(function(c){ var x={dormiu:napperLoc(c.a),acordou:napperLoc(c.b),quem:null,quemAcordou:null}; if(c.como) x.como=c.como; return x; }), duracaoTotal:Math.round(tot*10)/10, interrompida:cs.length>1, obs:comentario||'', registradoPor:'Napper' });
+  };
+  var nights = 0, noWake = 0, orphanWake = 0, usadoWake = {};
+  ev.forEach(function(e, i){
+    if (e.cat==='NAP') { if (e.b>e.a) pushSono([{a:e.a,b:e.b,como:napperComo(e.g('howBabySlept'))}], e.a, obs(e)); return; }
+    if (e.cat==='BED_TIME') {
+      var end = null, lim = e.a + 16*H, prox = lim;
+      for (var j=i+1;j<ev.length && ev[j].a<=lim;j++){ if (ev[j].cat==='BED_TIME'){ prox = ev[j].a; break; } if (ev[j].cat==='WOKE_UP'){ end = ev[j]; break; } }
+      var fim = end ? end.a : prox;
+      var wk = ev.filter(function(w){ return w.cat==='NIGHT_WAKING' && w.a>=e.a && w.a<fim && w.b>w.a; }).sort(function(x,y){return x.a-y.a;});
+      var cur = e.a, cs = [], como = napperComo(e.g('howBabySlept'));
+      wk.forEach(function(w){ if (w.a>cur){ cs.push({a:cur,b:w.a,como:cs.length?null:como}); } cur = Math.max(cur,w.b); });
+      if (end) { usadoWake[end.a]=1; if (end.a>cur) cs.push({a:cur,b:end.a,como:cs.length?null:como}); }
+      else { noWake++; avisos.push('Noite de '+napperLoc(e.a).slice(8,10)+'/'+napperLoc(e.a).slice(5,7)+' sem horário de acordar no Napper: só os trechos completos foram considerados.'); }
+      if (cs.length) { nights++; pushSono(cs, e.a, ''); }
+      return;
+    }
+    if (e.cat==='NURSING') {
+      var L = parseFloat(e.g('breastLeftSeconds'))||0, R = parseFloat(e.g('breastRightSeconds'))||0, hora = napperLoc(e.a);
+      var dur = Math.max(1, Math.round((L+R>0 ? (L+R) : Math.max(0,(e.b-e.a)/1000))/60));
+      if (ja.mamadas['peito|'+hora]) { dup++; return; }
+      var m = { id:id(e.a), tipo:'peito', hora:hora, lado:(L>0&&R>0)?'A':(R>0?'D':'E'), durMin:dur, registradoPor:'Napper' };
+      if (L>0||R>0) { m.durE=Math.round(L/60); m.durD=Math.round(R/60); }
+      if (obs(e)) m.obs = obs(e);
+      out.mamadas.push(m); return;
+    }
+    if (e.cat==='BOTTLE' || e.cat==='BOTTLE_FEEDING' || e.cat==='FEEDING') {
+      var hb = napperLoc(e.a); if (ja.mamadas['mamadeira|'+hb]) { dup++; return; }
+      var tp = (e.g('bottleFeedingType')||'').toUpperCase();
+      out.mamadas.push({ id:id(e.a), tipo:'mamadeira', hora:hb, lado:null, durMin:null, ml:Number(e.g('feedingAmount'))||null, conteudo:/FORMULA/.test(tp)?'formula':(/MILK|BREAST/.test(tp)?'leite':null), obs:obs(e), registradoPor:'Napper' }); return;
+    }
+    if (e.cat==='PUMPING') {
+      var hp = napperLoc(e.a); if (ja.mamadas['extracao|'+hp]) { dup++; return; }
+      var ml = (parseFloat(e.g('amountPumpedLeft'))||0)+(parseFloat(e.g('amountPumpedRight'))||0);
+      out.mamadas.push({ id:id(e.a), tipo:'extracao', hora:hp, lado:null, durMin:null, ml:ml||null, obs:obs(e), registradoPor:'Napper' }); return;
+    }
+    if (e.cat==='CHANGED_DIAPER') {
+      var hf = napperLoc(e.a), c = (e.g('diaperContent')||'').toUpperCase();
+      var t = c==='DIRTY'?'coco':(c==='WET'?'xixi':(c?'ambos':'xixi'));
+      if (ja.fraldas[t+'|'+hf]) { dup++; return; }
+      out.fraldas.push({ id:id(e.a), tipo:t, cor:null, hora:hf, obs:obs(e), registradoPor:'Napper' }); return;
+    }
+    if (e.cat==='TEMPERATURE') {
+      var ht = napperLoc(e.a); if (ja.eventos['temperatura|'+ht]) { dup++; return; }
+      var tv = parseFloat(e.g('temperature')); if (isNaN(tv)) return;
+      out.eventos.push({ id:id(e.a), tipo:'temperatura', hora:ht, temp:Math.round(tv*10)/10, obs:obs(e), registradoPor:'Napper' }); return;
+    }
+    if (e.cat==='MEDICINE' || e.cat==='MEDICATION') {
+      var hm = napperLoc(e.a); if (ja.eventos['medicamento|'+hm]) { dup++; return; }
+      out.eventos.push({ id:id(e.a), tipo:'medicamento', hora:hm, nome:e.g('medicineName')||'Medicamento', dose:'', obs:obs(e), registradoPor:'Napper' }); return;
+    }
+    if (e.cat==='NIGHT_WAKING') return; // já usado na montagem da noite
+    if (e.cat==='WOKE_UP') return;      // fecha a noite
+    ign[e.cat] = (ign[e.cat]||0)+1;
+  });
+  ev.forEach(function(e){ if (e.cat==='WOKE_UP' && !usadoWake[e.a]) orphanWake++; });
+  if (orphanWake) avisos.push(orphanWake+' "acordou" sem "dormiu" correspondente (ficaram de fora).');
+  var ign2 = Object.keys(ign).map(function(c){return c+' ('+ign[c]+')';});
+  if (ign2.length) avisos.push('Tipos ainda não importados: '+ign2.join(', ')+'.');
+  var ini = ev.length?ev[0].a:null, fim2 = ev.length?ev[ev.length-1].a:null;
+  return { out:out, dup:dup, avisos:avisos, nights:nights, total:ev.length, ini:ini, fim:fim2 };
+}
+function impKidSel(v){ _imp.kid=v; if (_imp.texto) impAnalisar(); }
+function impArquivo(inp){
+  var f = inp.files && inp.files[0]; if (!f) return;
+  _imp.nome = f.name; var rd = new FileReader();
+  rd.onload = function(){ _imp.texto = String(rd.result||''); impAnalisar(); };
+  rd.onerror = function(){ showToast('Não consegui ler o arquivo'); };
+  rd.readAsText(f);
+}
+function impAnalisar(){ if (!_imp.kid) { _imp.res = { erro:'Escolha a criança.' }; } else { try { _imp.res = napperParse(_imp.texto, _imp.kid); } catch(e){ _imp.res = { erro:'Falha ao ler o arquivo: '+e.message }; } } renderImportar(); }
+function renderImportar(){
+  var el = $('importar-conteudo'); if(!el) return;
+  var ids = kidIds(); if (!ids.length) { el.innerHTML=''; return; }
+  if (!_imp.kid || ids.indexOf(_imp.kid)<0) _imp.kid = ids.filter(kidBebe)[0] || ids[0];
+  var h = '<div class="card"><div style="font-size:13px;line-height:1.6;margin-bottom:10px;">Importe o histórico exportado do Napper (arquivo <b>.csv</b>). Sonecas, noites com despertares, mamadas e fraldas entram nos registros da criança escolhida. Importar o mesmo arquivo de novo não duplica nada.</div>'
+    + '<label style="margin-top:0">Importar para</label><select onchange="impKidSel(this.value)">'+ids.map(function(i){ return '<option value="'+i+'"'+(i===_imp.kid?' selected':'')+'>'+esc(kidNome(i))+'</option>'; }).join('')+'</select>'
+    + '<label>Arquivo do Napper (.csv)</label><input type="file" accept=".csv,text/csv" onchange="impArquivo(this)"></div>';
+  var r = _imp.res;
+  if (r && r.erro) h += '<div class="card" style="background:var(--red-l,#fdecea);color:var(--red,#c0392b);font-size:13px;">'+esc(r.erro)+'</div>';
+  else if (r) {
+    var o = r.out, n = o.sono.length+o.mamadas.length+o.fraldas.length+o.eventos.length;
+    var d = function(ms){ return ms==null?'—':new Date(ms).toLocaleDateString('pt-BR'); };
+    var nap = o.sono.filter(function(s){ return !(s.ciclos.length>1) && (new Date(s.ciclos[0].dormiu).getHours()>=6 && new Date(s.ciclos[0].dormiu).getHours()<20 && s.duracaoTotal<6); }).length;
+    h += '<div class="card"><div class="sec-label" style="margin-top:0">Prévia · '+esc(_imp.nome)+'</div><div style="font-size:12px;color:var(--muted);margin-bottom:8px;">'+d(r.ini)+' a '+d(r.fim)+' · '+r.total+' linhas lidas</div>'
+      + '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">'
+      + '<div class="stat-comp"><div class="stat-d">😴 Sonos</div><div class="td-big">'+o.sono.length+'</div></div>'
+      + '<div class="stat-comp"><div class="stat-d">🤱 Mamadas</div><div class="td-big">'+o.mamadas.length+'</div></div>'
+      + '<div class="stat-comp"><div class="stat-d">🧷 Fraldas</div><div class="td-big">'+o.fraldas.length+'</div></div>'
+      + '<div class="stat-comp"><div class="stat-d">🌡️ Outros</div><div class="td-big">'+o.eventos.length+'</div></div></div>'
+      + (r.dup?'<div style="font-size:12px;color:var(--muted);margin-top:8px;">'+r.dup+' registro(s) já existiam e serão ignorados.</div>':'')
+      + (r.avisos.length?'<div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5;">'+r.avisos.map(function(a){return '• '+esc(a);}).join('<br>')+'</div>':'')
+      + '<div style="margin-top:14px;">'+(n?'<button class="btn btn-primary" onclick="impConfirmar()">📥 Importar '+n+' registros para '+esc(kidNome(_imp.kid))+'</button>':'<div style="font-size:13px;">Nada novo para importar.</div>')+'</div></div>';
+  }
+  el.innerHTML = h;
+}
+function impConfirmar(){
+  var r = _imp.res; if (!r || r.erro) return;
+  var o = window.ST[_imp.kid]; if (!o) return;
+  ['sono','mamadas','fraldas','eventos'].forEach(function(c){ o[c] = (o[c]||[]).concat(r.out[c]); });
+  o.sono.sort(function(a,b){ return String(b.ciclos&&b.ciclos[0]&&b.ciclos[0].dormiu||b.data).localeCompare(String(a.ciclos&&a.ciclos[0]&&a.ciclos[0].dormiu||a.data)); });
+  ['mamadas','fraldas','eventos'].forEach(function(c){ o[c].sort(function(a,b){ return String(b.hora).localeCompare(String(a.hora)); }); });
+  var n = r.out.sono.length+r.out.mamadas.length+r.out.fraldas.length+r.out.eventos.length;
+  window.saveState().then(function(){ showToast('✓ '+n+' registros importados'); _imp.res=null; _imp.texto=null; renderAll(); renderImportar(); }).catch(function(){ showToast('Erro ao salvar. Tente de novo.'); });
+}
+(function(){
+  MAIS_ITENS.push(['importar','📥','Importar Napper']);
+  var t2 = tab;
+  tab = function(id, el){ t2(id, el); if (id==='importar') renderImportar(); };
+})();
+
+</script>
+<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.4-import · 2026.12.13f</div>
 </body>
 </html>
