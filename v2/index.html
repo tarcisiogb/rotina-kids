@@ -5656,7 +5656,7 @@ function fmtMin(min){ if (min==null||isNaN(min)) return '—'; min=Math.round(mi
 function mediaArr(a){ var v=a.filter(function(x){return x!=null&&!isNaN(x);}); return v.length ? v.reduce(function(s,x){return s+x;},0)/v.length : null; }
 function dadosDia(k, n){
   var o = window.ST[k]||{}, hoje0 = new Date(); hoje0.setHours(0,0,0,0);
-  var ciclos = []; (o.sono||[]).forEach(function(r){ getNorma(r).ciclos.forEach(function(c){ var a=iso2ms(c.dormiu), b=c.acordou?iso2ms(c.acordou):(c.dormiu?Date.now():0); if(a&&b>a) ciclos.push({a:a,b:b,c:c}); }); });
+  var ciclos = []; (o.sono||[]).forEach(function(r){ getNorma(r).ciclos.forEach(function(c){ var a=iso2ms(c.dormiu), b=c.acordou?iso2ms(c.acordou):(c.dormiu&&getOpenSleep(k)&&Date.now()-a<14*3600000?Date.now():0); if(a&&b>a) ciclos.push({a:a,b:b,c:c}); }); });
   ciclos.sort(function(x,y){return x.a-y.a;});
   var dias = [];
   for (var i=n-1;i>=0;i--){
@@ -5958,6 +5958,12 @@ function consApagar(k, id){ window.ST[k].consultas = (window.ST[k].consultas||[]
         h += '<div class="alert-banner alert-saude" style="cursor:pointer;" onclick="_vk=\''+k+'\';navTab(\'vacinas\')"><div style="flex:1;font-size:13px;">💉 <b>'+esc(kidNome(k))+'</b>: '+(atr?atr+' dose(s) de vacina atrasada(s)':'vacina chegando')+(pend.length>atr?(atr?' e ':' · ')+(pend.length-atr)+' nos próximos 7 dias':'')+'. Toque para ver.</div></div>'; }
       ((window.ST[k]||{}).consultas||[]).forEach(function(c){ if (c.feita) return; var t = new Date(c.quando).getTime(), d = t-Date.now();
         if (d > -3600000 && d < 48*3600000) h += '<div class="alert-banner alert-saude" style="cursor:pointer;" onclick="_vk=\''+k+'\';navTab(\'consultas\')"><div style="flex:1;font-size:13px;">🩺 Consulta de <b>'+esc(kidNome(k))+'</b> '+(d<0?'agora':'em '+(d<3600000*24?Math.max(1,Math.round(d/3600000))+' h':'2 dias'))+' ('+fmtDT(c.quando)+').</div></div>'; });
+    });
+    kidIds().forEach(function(k){
+      ((window.ST[k]||{}).sono||[]).forEach(function(r){ getNorma(r).ciclos.forEach(function(c){
+        if (c.dormiu && !c.acordou && Date.now()-new Date(c.dormiu).getTime() > 14*3600000)
+          h += '<div class="alert-banner alert-saude" style="cursor:pointer;" onclick="editarSono(\''+k+'\','+r.id+')"><div style="flex:1;font-size:13px;">⚠️ <b>'+esc(kidNome(k))+'</b>: sono iniciado em '+fmtDT(c.dormiu)+' sem horário de acordar. Toque para corrigir.</div></div>';
+      }); });
     });
     if (h) el.insertAdjacentHTML('afterbegin', h);
   };
@@ -6272,6 +6278,6 @@ function impConfirmar(){
 })();
 
 </script>
-<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.4-import · 2026.12.13f</div>
+<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.4-import · 2026.12.13g</div>
 </body>
 </html>
