@@ -323,6 +323,23 @@
     html.noite .fab,html.noite .tb-stop{background:var(--green-l);color:#0F1115;}
     html.noite [class*="badge-"]{background:#2B303A !important;}
     .topbar-btns{display:flex;gap:6px;align-items:center;}
+      /* ── FASE 4: barra inferior fixa ── */
+    .tabs{display:none !important;}
+    #bnav{position:fixed;left:0;right:0;bottom:0;z-index:300;background:var(--card);border-top:1px solid var(--border);display:none;align-items:flex-end;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.08);}
+    #bnav button{background:none;border:none;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'Inter',sans-serif;padding:4px 0;min-height:44px;}
+    #bnav button .ni{font-size:22px;line-height:1.15;}
+    #bnav button.on{color:var(--green);}
+    #bnav .nav-add{flex:0 0 54px;width:54px;height:54px;min-height:0;border-radius:50%;background:var(--green);color:#fff;font-size:30px;margin:-24px 4px 0;border:4px solid var(--bg);box-shadow:0 4px 12px rgba(0,0,0,.25);justify-content:center;padding:0;}
+    body.com-nav{padding-bottom:96px;} body.com-nav.tem-timer{padding-bottom:190px;}
+    #timer-bar{left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));}
+    .toast{bottom:150px;}
+    .sheet-item.atual{border-color:var(--green);background:var(--green-x);}
+    .vac-lin{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;border-top:1px solid var(--border);padding:10px 0;cursor:pointer;font-family:'Inter',sans-serif;color:var(--txt);}
+    .vac-lin:first-child{border-top:none;}
+    .vac-dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;}
+    .humor-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--bg);border:2px solid var(--border);border-radius:14px;padding:8px 0;cursor:pointer;font-family:'Inter',sans-serif;color:var(--txt);}
+    .humor-btn.on{border-color:var(--purple);background:var(--purple-l);}
+    html.noite #bnav{background:var(--card);} html.noite #bnav button.on{color:var(--green-l);} html.noite #bnav .nav-add{background:var(--green-l);color:#0F1115;}
   </style>
 </head>
 <body>
@@ -397,6 +414,9 @@
     <div class="tab"    onclick="tab('crescimento',this)">📏 Crescimento</div>
     <div class="tab"    onclick="tab('resumo',this)">✨ Resumo IA</div>
     <div class="tab"    onclick="tab('insights',this)">🔍 Insights</div>
+    <div class="tab"    onclick="tab('vacinas',this)">💉 Vacinas</div>
+    <div class="tab"    onclick="tab('consultas',this)">🩺 Consultas</div>
+    <div class="tab"    onclick="tab('voce',this)">💜 Você</div>
     <div class="tab"    onclick="tab('familia',this)">👪 Família</div>
   </div>
 
@@ -426,6 +446,9 @@
 
   <!-- FAMÍLIA -->
   <div id="sec-tend" class="sec"><div id="tend-conteudo"></div></div>
+  <div id="sec-vacinas" class="sec"><div id="vacinas-conteudo"></div></div>
+  <div id="sec-consultas" class="sec"><div id="consultas-conteudo"></div></div>
+  <div id="sec-voce" class="sec"><div id="voce-conteudo"></div></div>
   <div id="sec-familia" class="sec"></div>
 
   <!-- SAÚDE -->
@@ -975,6 +998,10 @@
 <div class="modal-bg" id="modal-sons"><div class="modal" id="modal-sons-box"></div></div>
 <div class="sheet-bg" id="sheet-bg" onclick="if(event.target===this)fecharSheet()"><div class="sheet" id="sheet"></div></div>
 <div id="timer-bar"></div>
+<div class="modal-bg" id="modal-vac"><div class="modal" id="modal-vac-box"></div></div>
+<div class="modal-bg" id="modal-cons"><div class="modal" id="modal-cons-box"></div></div>
+<div class="sheet-bg" id="mais-bg" onclick="if(event.target===this)fecharMais()"><div class="sheet" id="mais"></div></div>
+<nav id="bnav"><button data-t="sono" class="on" onclick="navTab('sono')"><span class="ni">😴</span>Sono</button><button data-t="bebe" onclick="navTab('bebe')"><span class="ni">🍼</span>Bebê</button><button class="nav-add" onclick="abrirSheet()" aria-label="Registrar">＋</button><button data-t="tend" onclick="navTab('tend')"><span class="ni">📈</span>Tendências</button><button data-t="mais" onclick="abrirMais()"><span class="ni">☰</span>Mais</button></nav>
 <button class="fab" id="fab" onclick="abrirSheet()" aria-label="Registrar">＋</button>
 
 <div class="toast" id="toast"></div>
@@ -1018,7 +1045,7 @@
 
   // Campos persistidos por mês (alta frequência) e por criança (baixa frequência)
   const CAMPOS_MES = ['sono', 'tela', 'mamadas', 'fraldas', 'eventos'];
-  const CAMPOS_META = ['doencas', 'crescimento'];
+  const CAMPOS_META = ['doencas', 'crescimento', 'vacinas', 'consultas'];
 
   function canon(v) {
     if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
@@ -5733,6 +5760,366 @@ function alternarNoite(){
 document.querySelectorAll('#modal-sons').forEach(function(m){ m.addEventListener('click',function(e){ if(e.target===m) m.classList.remove('open'); }); });
 
 </script>
-<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.2-fase3 · 2026.12.13c</div>
+<script>
+// ═══ FASE 4: barra inferior fixa, vacinas, consultas, aba Você, gráficos novos ═══
+var NAV_ITENS = ['sono','bebe','tend'];
+var MAIS_ITENS = [['saude','🏥','Saúde'],['tela','📱','Tela'],['crescimento','📏','Crescimento'],['vacinas','💉','Vacinas'],['consultas','🩺','Consultas'],['voce','💜','Você'],['comparativo','📊','Comparativo'],['historico','📋','Histórico'],['resumo','✨','Resumo IA'],['insights','🔍','Insights'],['familia','👪','Família']];
+var _secAtual = 'sono';
+function navTab(id){
+  var el = document.querySelector('.tab[onclick*="\''+id+'\'"]') || document.querySelector('.tab');
+  tab(id, el); window.scrollTo(0,0);
+}
+function abrirMais(){ renderMais(); $('mais-bg').classList.add('open'); }
+function fecharMais(){ $('mais-bg').classList.remove('open'); }
+function renderMais(){
+  var h = '<div class="sheet-grab"></div><div class="sheet-grid">'+MAIS_ITENS.map(function(m){
+    return '<button class="sheet-item'+(_secAtual===m[0]?' atual':'')+'" onclick="fecharMais();navTab(\''+m[0]+'\')"><span class="sheet-ico">'+m[1]+'</span><span class="sheet-lb">'+m[2]+'</span><span class="sheet-ha">&nbsp;</span></button>';
+  }).join('')+'</div>';
+  $('mais').innerHTML = h;
+}
+function marcarNav(id){
+  _secAtual = id;
+  var ativo = NAV_ITENS.indexOf(id)>=0 ? id : 'mais';
+  document.querySelectorAll('#bnav [data-t]').forEach(function(b){ b.classList.toggle('on', b.dataset.t===ativo); });
+}
+function tbTick(){
+  document.querySelectorAll('#timer-bar .tb-t').forEach(function(s){ s.textContent = tbTempo(s.dataset.kind, s.dataset.k); });
+  var vis = !!(window.FAM && (document.getElementById('appScreen')||{}).offsetParent), n = $('bnav');
+  if (n) n.style.display = vis ? 'flex' : 'none';
+  document.body.classList.toggle('com-nav', vis);
+}
+(function(){
+  var tOrig = tab;
+  tab = function(id, el){ tOrig(id, el); marcarNav(id);
+    if (id==='vacinas') renderVacinas();
+    if (id==='consultas') renderConsultas();
+    if (id==='voce') renderVoce();
+  };
+  var ra = renderAll;
+  renderAll = function(){ ra(); var s=document.querySelector('.sec.on'); if(s){ if(s.id==='sec-vacinas') safe(renderVacinas); if(s.id==='sec-consultas') safe(renderConsultas); if(s.id==='sec-voce') safe(renderVoce); } };
+  window.V2ui.refresh = renderAll;
+})();
+
+/* ───────── vacinas (Calendário Nacional de Vacinação 2026, Ministério da Saúde) ───────── */
+var VAC = [ // [código, idade em meses, nome, dose]
+  ['hepb',0,'Hepatite B','1 dose'],['bcg',0,'BCG','dose única'],
+  ['penta1',2,'Pentavalente (DTP+Hib+HepB)','1ª dose'],['vip1',2,'Poliomielite inativada (VIP)','1ª dose'],['rota1',2,'Rotavírus','1ª dose'],['vpc1',2,'Pneumocócica 20-valente','1ª dose'],
+  ['menc1',3,'Meningocócica C','1ª dose'],
+  ['penta2',4,'Pentavalente','2ª dose'],['vip2',4,'Poliomielite inativada (VIP)','2ª dose'],['rota2',4,'Rotavírus','2ª dose'],['vpc2',4,'Pneumocócica 10-valente','2ª dose'],
+  ['menc2',5,'Meningocócica C','2ª dose'],
+  ['penta3',6,'Pentavalente','3ª dose'],['vip3',6,'Poliomielite inativada (VIP)','3ª dose'],['flu1',6,'Influenza (gripe)','anual, 2 doses na 1ª vez'],['covid1',6,'Covid-19','1ª dose'],
+  ['covid2',7,'Covid-19','2ª dose'],
+  ['covid3',9,'Covid-19','3ª dose'],['fa1',9,'Febre amarela','1ª dose'],
+  ['vpcr',12,'Pneumocócica 20-valente','reforço'],['acwy',12,'Meningocócica ACWY','1 dose'],['scr1',12,'Tríplice viral','1ª dose'],
+  ['dtpr1',15,'DTP','1º reforço'],['vipr1',15,'Poliomielite inativada (VIP)','1º reforço'],['scr2',15,'Tríplice viral','2ª dose'],['var1',15,'Varicela','1ª dose'],['hepa',15,'Hepatite A','dose única'],
+  ['dtpr2',48,'DTP','2º reforço'],['vipr2',48,'Poliomielite inativada (VIP)','2º reforço'],['var2',48,'Varicela','2ª dose'],['far',48,'Febre amarela','reforço'],
+  ['hpv',108,'HPV','dose única']
+];
+var _vk = null;
+function idadeAnos(nasc){ return idadeMeses(nasc)/12; }
+function somaMeses(nasc, m){ var d = new Date(nasc+'T12:00:00'); d.setMonth(d.getMonth()+m); return d; }
+function fmtData(d){ return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+function diasAte(d){ return Math.round((d.getTime()-Date.now())/86400000); }
+function escolheKid(fnName){
+  var ids = kidIds(); if(!_vk || ids.indexOf(_vk)<0) _vk = ids.filter(kidBebe)[0] || ids[0];
+  if (ids.length<2) return '';
+  return '<div class="sheet-kids" style="padding:0 0 10px;">'+ids.map(function(i){ return '<button class="tela-pill'+(i===_vk?' on':'')+'" style="'+(i===_vk?'background:'+kidCor(i)+';border-color:'+kidCor(i)+';color:#fff;':'')+'" onclick="_vk=\''+i+'\';'+fnName+'()">'+esc(kidNome(i))+'</button>'; }).join('')+'</div>';
+}
+function statusVac(k, v, regs){
+  var r = regs.find(function(x){return x.cod===v[0];});
+  if (r) return {t:'ok', r:r};
+  var due = somaMeses(kidInfo(k).nascimento, v[1]), d = diasAte(due), anos = idadeAnos(kidInfo(k).nascimento);
+  if (d < 0 && anos > 2) return {t:'sem', due:due};
+  if (d < 0) return {t:'atrasada', due:due, d:d};
+  if (d <= 30) return {t:'proxima', due:due, d:d};
+  return {t:'futura', due:due, d:d};
+}
+function vacLinha(k, v, st){
+  var cor = st.t==='ok'?'var(--green)':st.t==='atrasada'?'var(--red)':st.t==='proxima'?'var(--amber)':'var(--muted)';
+  var tag = st.t==='ok' ? '✓ '+fmtData(new Date(st.r.data+'T12:00:00')) : st.t==='sem' ? 'sem registro' : st.t==='atrasada' ? 'atrasada · era '+fmtData(st.due) : st.t==='proxima' ? 'a partir de '+fmtData(st.due)+' ('+(st.d<=0?'agora':'em '+st.d+' d')+')' : 'a partir de '+fmtData(st.due);
+  return '<button class="vac-lin" onclick="abrirVac(\''+k+'\',\''+v[0]+'\')"><span class="vac-dot" style="background:'+cor+';"></span><span style="flex:1;text-align:left;"><b style="font-size:13px;">'+esc(v[2])+'</b> <span style="font-size:12px;color:var(--muted);">'+esc(v[3])+'</span><br><span style="font-size:11px;color:'+cor+';">'+tag+'</span></span><span style="color:var(--muted);">›</span></button>';
+}
+function renderVacinas(){
+  var el = $('vacinas-conteudo'); if(!el) return;
+  if (!kidIds().length) { el.innerHTML=''; return; }
+  var k = (escolheKid('renderVacinas'), _vk), regs = (window.ST[k]||{}).vacinas||[], c = kidCor(k);
+  var h = escolheKid('renderVacinas');
+  var sts = VAC.map(function(v){ return {v:v, s:statusVac(k,v,regs)}; });
+  var aten = sts.filter(function(x){ return x.s.t==='atrasada'||x.s.t==='proxima'; });
+  var ap = sts.filter(function(x){return x.s.t==='ok';}).length;
+  h += '<div class="card" style="border-top:4px solid '+c+';"><div class="badge badge-'+k+'" style="margin-bottom:8px;">'+esc(kidTag(k))+' · '+calcIdade(kidInfo(k).nascimento)+'</div><div style="font-size:13px;color:var(--muted);">'+ap+' de '+VAC.length+' doses do calendário registradas</div>'
+    + '<div style="height:8px;background:var(--grid);border-radius:4px;margin-top:8px;overflow:hidden;"><div style="width:'+Math.round(ap/VAC.length*100)+'%;height:100%;background:'+c+';"></div></div></div>';
+  if (aten.length) h += '<div class="sec-label">Atenção</div><div class="card" style="padding:4px 12px;">'+aten.map(function(x){ return vacLinha(k,x.v,x.s); }).join('')+'</div>';
+  var grupos = {}; sts.forEach(function(x){ (grupos[x.v[1]] = grupos[x.v[1]] || []).push(x); });
+  Object.keys(grupos).map(Number).sort(function(a,b){return a-b;}).forEach(function(m){
+    var tit = m===0?'Ao nascer':m<24?m+' meses':m%12===0?(m/12)+' anos':m+' meses';
+    h += '<div class="sec-label">'+tit+'</div><div class="card" style="padding:4px 12px;">'+grupos[m].map(function(x){ return vacLinha(k,x.v,x.s); }).join('')+'</div>';
+  });
+  var outras = regs.filter(function(r){return r.cod==='outra';}).sort(function(a,b){return (b.data||'').localeCompare(a.data||'');});
+  h += '<div class="sec-label">Outras vacinas</div><div class="card" style="padding:4px 12px;">'+(outras.length?outras.map(function(r){ return '<button class="vac-lin" onclick="abrirVac(\''+k+'\',\'outra\','+r.id+')"><span class="vac-dot" style="background:var(--green);"></span><span style="flex:1;text-align:left;"><b style="font-size:13px;">'+esc(r.nome||'Vacina')+'</b><br><span style="font-size:11px;color:var(--green);">✓ '+fmtData(new Date(r.data+'T12:00:00'))+'</span></span><span style="color:var(--muted);">›</span></button>'; }).join(''):'<div style="font-size:12px;color:var(--muted);padding:10px 0;">Vacinas da rede particular (meningocócica B, por exemplo) entram aqui.</div>')
+    + '<button class="btn btn-sm btn-outline" style="margin:8px 0;" onclick="abrirVac(\''+k+'\',\'outra\')">+ Registrar outra vacina</button></div>';
+  h += '<div style="font-size:11px;color:var(--muted);line-height:1.5;margin:10px 2px;">Calendário de referência: Calendário Nacional de Vacinação 2026 (Ministério da Saúde), rede pública. As datas são indicativas, calculadas pela data de nascimento. Confirme sempre com a caderneta de vacinação e o pediatra.</div>';
+  el.innerHTML = h;
+}
+var _vc = {};
+function abrirVac(k, cod, id){
+  var regs = (window.ST[k]||{}).vacinas||[];
+  var r = id ? regs.find(function(x){return x.id===id;}) : regs.find(function(x){return x.cod===cod;});
+  var v = VAC.find(function(x){return x[0]===cod;});
+  _vc = { k:k, cod:cod, id: r?r.id:null, data: r?r.data:hoje(), lote: r?r.lote||'':'', obs: r?r.obs||'':'', nome: cod==='outra' ? (r?r.nome||'':'') : (v?v[2]+' · '+v[3]:'') };
+  var h = '<button class="modal-close" onclick="fecharModal(\'modal-vac\')">✕</button><div class="modal-title">💉 '+(cod==='outra'?'Outra vacina':esc(_vc.nome))+'</div><div style="font-size:12px;color:var(--muted);margin-bottom:6px;">'+esc(kidNome(k))+'</div>';
+  if (cod==='outra') h += '<label>Vacina</label><input type="text" id="vc-nome" value="'+esc(_vc.nome)+'" oninput="_vc.nome=this.value" placeholder="Ex: Meningocócica B, 1ª dose">';
+  h += '<label>Data da aplicação</label><input type="date" id="vc-data" value="'+esc(_vc.data)+'" onchange="_vc.data=this.value">'
+    + '<label>Lote <span style="font-weight:400">(opcional)</span></label><input type="text" id="vc-lote" value="'+esc(_vc.lote)+'" oninput="_vc.lote=this.value">'
+    + '<label>Observação <span style="font-weight:400">(opcional)</span></label><textarea rows="2" oninput="_vc.obs=this.value">'+esc(_vc.obs)+'</textarea>'
+    + '<div style="margin-top:16px;display:flex;gap:8px;"><button class="btn btn-primary" onclick="salvarVac()">💾 '+(r?'Salvar':'Marcar como aplicada')+'</button>'+(r?'<button class="btn btn-outline" style="width:auto;" onclick="apagarVac()">Desmarcar</button>':'')+'</div>';
+  $('modal-vac-box').innerHTML = h; $('modal-vac').classList.add('open');
+}
+function salvarVac(){
+  if (!_vc.data) { showToast('Informe a data'); return; }
+  if (_vc.cod==='outra' && !(_vc.nome||'').trim()) { showToast('Informe a vacina'); return; }
+  var o = window.ST[_vc.k]; o.vacinas = o.vacinas || [];
+  var reg = { cod:_vc.cod, data:_vc.data, lote:(_vc.lote||'').trim(), obs:(_vc.obs||'').trim() }; if (_vc.cod==='outra') reg.nome = _vc.nome.trim();
+  if (_vc.id) { var ex = o.vacinas.find(function(x){return x.id===_vc.id;}); if (ex) Object.assign(ex, reg); }
+  else { reg.id = Date.now(); reg.registradoPor = window._userName||null; o.vacinas.push(reg); }
+  window.saveState().then(function(){ showToast('✓ Vacina registrada'); fecharModal('modal-vac'); renderVacinas(); renderAlertasGlobais(); });
+}
+function apagarVac(){
+  var o = window.ST[_vc.k]; o.vacinas = (o.vacinas||[]).filter(function(x){return x.id!==_vc.id;});
+  window.saveState().then(function(){ showToast('Registro removido'); fecharModal('modal-vac'); renderVacinas(); renderAlertasGlobais(); });
+}
+
+/* ───────── consultas ───────── */
+var TIPOS_CONS = [['rotina','Pediatra (rotina)'],['especialista','Especialista'],['exame','Exame'],['outro','Outro']];
+var ROTINA_MESES = [0.25,1,2,4,6,9,12,18,24];
+function renderConsultas(){
+  var el = $('consultas-conteudo'); if(!el) return;
+  if (!kidIds().length) { el.innerHTML=''; return; }
+  var h = escolheKid('renderConsultas'), k = _vk, c = kidCor(k), lista = ((window.ST[k]||{}).consultas||[]).slice();
+  var agora = Date.now();
+  var prox = lista.filter(function(x){ return !x.feita && new Date(x.quando).getTime() >= agora-3600000; }).sort(function(a,b){return a.quando.localeCompare(b.quando);});
+  var pass = lista.filter(function(x){ return prox.indexOf(x)<0; }).sort(function(a,b){return b.quando.localeCompare(a.quando);});
+  h += '<button class="btn btn-primary" style="background:'+c+';margin-bottom:12px;" onclick="abrirCons(\''+k+'\')">+ Agendar consulta</button>';
+  var linha = function(x, passada){
+    var d = new Date(x.quando), tp = (TIPOS_CONS.find(function(t){return t[0]===x.tipo;})||['','Consulta'])[1];
+    return '<div style="padding:10px 0;border-top:1px solid var(--border);display:flex;gap:8px;align-items:flex-start;"><div style="flex:1;"><div style="font-size:13px;font-weight:700;">'+(passada&&x.feita?'✓ ':'')+esc(tp)+(x.medico?' · '+esc(x.medico):'')+'</div><div style="font-size:12px;color:var(--muted);">'+fmtDT(x.quando)+(x.local?' · '+esc(x.local):'')+'</div>'+(x.motivo?'<div style="font-size:12px;margin-top:2px;">'+esc(x.motivo)+'</div>':'')+(x.obs?'<div style="font-size:11px;color:var(--muted);margin-top:2px;">'+esc(x.obs)+'</div>':'')
+      + (!passada?'<button class="btn btn-sm btn-outline" style="width:auto;margin-top:6px;" onclick="consFeita(\''+k+'\','+x.id+')">✓ Marcar como realizada</button>':'')+'</div><div style="display:flex;gap:2px;"><button class="btn-edit" onclick="abrirCons(\''+k+'\','+x.id+')">✏️</button><button class="btn-del" onclick="consApagar(\''+k+'\','+x.id+')">🗑</button></div></div>';
+  };
+  h += '<div class="sec-label">Próximas</div><div class="card" style="padding:4px 12px;">'+(prox.length?prox.map(function(x){return linha(x,false);}).join(''):'<div class="empty" style="padding:14px 0;"><p>Nenhuma consulta agendada.</p></div>')+'</div>';
+  h += '<div class="sec-label">Anteriores</div><div class="card" style="padding:4px 12px;">'+(pass.length?pass.map(function(x){return linha(x,true);}).join(''):'<div class="empty" style="padding:14px 0;"><p>Sem histórico ainda.</p></div>')+'</div>';
+  var m = idadeMeses(kidInfo(k).nascimento), sug = ROTINA_MESES.filter(function(x){return x>=m;})[0];
+  if (sug!=null && m<=24) h += '<div style="font-size:11px;color:var(--muted);line-height:1.5;margin:10px 2px;">Sugestão da caderneta da criança (Ministério da Saúde) para consultas de rotina: 1ª semana, 1, 2, 4, 6, 9, 12, 18 e 24 meses. Próxima sugerida: <b>'+(sug<1?'1ª semana':sug+' meses')+'</b> ('+fmtData(somaMeses(kidInfo(k).nascimento, sug<1?0:sug))+'). Combine o calendário com o seu pediatra.</div>';
+  el.innerHTML = h;
+}
+var _cs = {};
+function abrirCons(k, id){
+  var r = id ? ((window.ST[k]||{}).consultas||[]).find(function(x){return x.id===id;}) : null;
+  var d = new Date(); d.setDate(d.getDate()+7); d.setHours(9,0,0,0);
+  _cs = { k:k, id:id||null, quando: r?r.quando:isoLocal(d), tipo: r?r.tipo:'rotina', medico: r?r.medico||'':'', local: r?r.local||'':'', motivo: r?r.motivo||'':'', obs: r?r.obs||'':'' };
+  $('modal-cons').classList.add('open'); renderConsModal();
+}
+function csSet(c,v){ _cs[c]=v; renderConsModal(); }
+function csTipo(v){ csSet('tipo',v); }
+function renderConsModal(){
+  var h = '<button class="modal-close" onclick="fecharModal(\'modal-cons\')">✕</button><div class="modal-title">🩺 '+(_cs.id?'Editar consulta':'Agendar consulta')+' — '+esc(kidNome(_cs.k))+'</div>'
+    + '<label>Tipo</label>'+pillsHtml(TIPOS_CONS,_cs.tipo,'csTipo')
+    + '<label>Data e hora</label><input type="datetime-local" value="'+esc(_cs.quando)+'" onchange="_cs.quando=this.value">'
+    + '<label>Médico(a)</label><input type="text" value="'+esc(_cs.medico)+'" oninput="_cs.medico=this.value" placeholder="Nome">'
+    + '<label>Local</label><input type="text" value="'+esc(_cs.local)+'" oninput="_cs.local=this.value" placeholder="Clínica ou hospital">'
+    + '<label>Motivo / dúvidas para levar</label><textarea rows="2" oninput="_cs.motivo=this.value">'+esc(_cs.motivo)+'</textarea>'
+    + '<label>Observação <span style="font-weight:400">(opcional)</span></label><textarea rows="2" oninput="_cs.obs=this.value">'+esc(_cs.obs)+'</textarea>'
+    + '<div style="margin-top:16px;"><button class="btn btn-primary" onclick="salvarCons()">💾 Salvar</button></div>';
+  $('modal-cons-box').innerHTML = h;
+}
+function salvarCons(){
+  if (!_cs.quando) { showToast('Informe data e hora'); return; }
+  var o = window.ST[_cs.k]; o.consultas = o.consultas || [];
+  var reg = { quando:_cs.quando, tipo:_cs.tipo, medico:(_cs.medico||'').trim(), local:(_cs.local||'').trim(), motivo:(_cs.motivo||'').trim(), obs:(_cs.obs||'').trim() };
+  if (_cs.id) { var ex = o.consultas.find(function(x){return x.id===_cs.id;}); if (ex) Object.assign(ex, reg); }
+  else { reg.id = Date.now(); reg.feita = false; reg.registradoPor = window._userName||null; o.consultas.push(reg); }
+  window.saveState().then(function(){ showToast('✓ Consulta salva'); fecharModal('modal-cons'); renderConsultas(); renderAlertasGlobais(); });
+}
+function consFeita(k, id){ var x = ((window.ST[k]||{}).consultas||[]).find(function(y){return y.id===id;}); if(!x) return; x.feita = true; window.saveState().then(function(){ renderConsultas(); renderAlertasGlobais(); }); }
+function consApagar(k, id){ window.ST[k].consultas = (window.ST[k].consultas||[]).filter(function(x){return x.id!==id;}); window.saveState().then(function(){ showToast('Consulta removida'); renderConsultas(); renderAlertasGlobais(); }); }
+
+/* avisos: vacinas atrasadas/próximas e consultas nas próximas 48h */
+(function(){
+  var rg = renderAlertasGlobais;
+  renderAlertasGlobais = function(){
+    rg();
+    var el = document.getElementById('alertas-globais'); if(!el || !window.FAM) return; var h = '';
+    kidIds().forEach(function(k){
+      var info = kidInfo(k), regs = (window.ST[k]||{}).vacinas||[];
+      var pend = VAC.map(function(v){ return {v:v,s:statusVac(k,v,regs)}; }).filter(function(x){ return x.s.t==='atrasada' || (x.s.t==='proxima' && x.s.d<=7); });
+      if (pend.length) { var atr = pend.filter(function(x){return x.s.t==='atrasada';}).length;
+        h += '<div class="alert-banner alert-saude" style="cursor:pointer;" onclick="_vk=\''+k+'\';navTab(\'vacinas\')"><div style="flex:1;font-size:13px;">💉 <b>'+esc(kidNome(k))+'</b>: '+(atr?atr+' dose(s) de vacina atrasada(s)':'vacina chegando')+(pend.length>atr?(atr?' e ':' · ')+(pend.length-atr)+' nos próximos 7 dias':'')+'. Toque para ver.</div></div>'; }
+      ((window.ST[k]||{}).consultas||[]).forEach(function(c){ if (c.feita) return; var t = new Date(c.quando).getTime(), d = t-Date.now();
+        if (d > -3600000 && d < 48*3600000) h += '<div class="alert-banner alert-saude" style="cursor:pointer;" onclick="_vk=\''+k+'\';navTab(\'consultas\')"><div style="flex:1;font-size:13px;">🩺 Consulta de <b>'+esc(kidNome(k))+'</b> '+(d<0?'agora':'em '+(d<3600000*24?Math.max(1,Math.round(d/3600000))+' h':'2 dias'))+' ('+fmtDT(c.quando)+').</div></div>'; });
+    });
+    if (h) el.insertAdjacentHTML('afterbegin', h);
+  };
+})();
+
+/* ───────── aba Você (diário privado, só neste aparelho) ───────── */
+var HUMOR5 = [[1,'😞','Difícil'],[2,'😕','Cansado(a)'],[3,'😐','Normal'],[4,'🙂','Bem'],[5,'😄','Ótimo']];
+var _vcDia = null;
+function voceChave(){ return 'rk_voce_'+((window.FAM||{}).id||'x')+'_'+(window._userName||'u'); }
+function voceLer(){ try { return JSON.parse(localStorage.getItem(voceChave())||'[]'); } catch(e){ return []; } }
+function voceGravar(a){ try { localStorage.setItem(voceChave(), JSON.stringify(a)); return true; } catch(e){ showToast('Não foi possível salvar neste aparelho'); return false; } }
+function voceSet(c,v){ _vcDia[c]=v; renderVoce(); }
+function voceHumor(v){ voceSet('humor', _vcDia.humor===v?null:v); }
+function voceSalvar(){
+  var a = voceLer().filter(function(x){return x.data!==_vcDia.data;});
+  if (_vcDia.humor||_vcDia.horas||_vcDia.nota) a.push({ data:_vcDia.data, humor:_vcDia.humor||null, horas:_vcDia.horas===''?null:Number(_vcDia.horas), nota:(_vcDia.nota||'').trim() });
+  if (voceGravar(a)) { showToast('✓ Salvo neste aparelho'); renderVoce(); }
+}
+function voceApagar(d){ voceGravar(voceLer().filter(function(x){return x.data!==d;})); _vcDia=null; renderVoce(); }
+function renderVoce(){
+  var el = $('voce-conteudo'); if(!el || !window.FAM) return;
+  var a = voceLer(), hj = hoje();
+  if (!_vcDia || _vcDia.data!==hj) { var t = a.find(function(x){return x.data===hj;}) || {}; _vcDia = { data:hj, humor:t.humor||null, horas:t.horas==null?'':t.horas, nota:t.nota||'' }; }
+  var h = '<div class="card"><div style="font-size:12px;color:var(--muted);margin-bottom:8px;">🔒 Este diário é só seu: fica guardado neste aparelho e não aparece para o resto da família.</div>'
+    + '<div class="sec-label" style="margin-top:0">Como você está hoje?</div><div style="display:flex;gap:6px;">'+HUMOR5.map(function(m){ return '<button class="humor-btn'+(_vcDia.humor===m[0]?' on':'')+'" onclick="voceHumor('+m[0]+')"><span style="font-size:24px;">'+m[1]+'</span><span style="font-size:10px;">'+m[2]+'</span></button>'; }).join('')+'</div>'
+    + '<label>Horas que você dormiu na última noite</label><input type="number" min="0" max="24" step="0.5" value="'+esc(_vcDia.horas)+'" oninput="_vcDia.horas=this.value" placeholder="Ex: 5,5">'
+    + '<label>Anotação <span style="font-weight:400">(opcional)</span></label><textarea rows="3" oninput="_vcDia.nota=this.value" placeholder="Como foi o dia, o que ajudou, o que pesou">'+esc(_vcDia.nota)+'</textarea>'
+    + '<div style="margin-top:12px;"><button class="btn btn-primary" onclick="voceSalvar()">💾 Salvar o dia</button></div></div>';
+  var ult = []; for (var i=13;i>=0;i--){ var d = new Date(); d.setDate(d.getDate()-i); var iso = d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); var r = a.find(function(x){return x.data===iso;}); ult.push({ l:pad2(d.getDate()), h:r&&r.humor?r.humor:null, s:r&&r.horas!=null?r.horas:null }); }
+  if (ult.some(function(x){return x.h;})) h += '<div class="card"><div class="sec-label" style="margin-top:0">Humor nos últimos 14 dias</div>'+svgLinha(ult.map(function(x){return x.h;}), ult.map(function(x){return x.l;}), '#6B3FA0', function(v){ return String(Math.round(v*10)/10).replace('.',','); })+'</div>';
+  if (ult.some(function(x){return x.s!=null;})) h += '<div class="card"><div class="sec-label" style="margin-top:0">Seu sono (horas)</div>'+svgBarras(ult.map(function(x){return x.s;}), ult.map(function(x){return x.l;}), '#1A6B9A', function(v){ return String(Math.round(v*10)/10).replace('.',','); })+'</div>';
+  var rec = a.filter(function(x){ return (Date.now()-new Date(x.data+'T12:00:00').getTime())<7*86400000; });
+  if (rec.filter(function(x){return x.humor&&x.humor<=2;}).length>=4) h += '<div class="card" style="background:var(--purple-l);"><div style="font-size:13px;line-height:1.6;">Nesta semana teve vários dias difíceis. Cansaço e oscilações são comuns com um recém-nascido, mas se a tristeza, a ansiedade ou o desânimo durarem mais de duas semanas ou atrapalharem o seu dia, vale conversar com seu médico ou com a equipe do pediatra. Se precisar conversar agora, o CVV atende 24 horas pelo <b>188</b>.</div></div>';
+  var quem = {}; var corte = Date.now()-7*86400000;
+  kidIds().forEach(function(k){ ((window.ST[k]||{}).sono||[]).forEach(function(r){ getNorma(r).ciclos.forEach(function(c){ if (c.dormiu && iso2ms(c.dormiu)>corte && c.quem) { quem[c.quem]=quem[c.quem]||{d:0,a:0}; quem[c.quem].d++; } if (c.acordou && iso2ms(c.acordou)>corte && c.quemAcordou) { quem[c.quemAcordou]=quem[c.quemAcordou]||{d:0,a:0}; quem[c.quemAcordou].a++; } }); }); });
+  var nomes = Object.keys(quem);
+  if (nomes.length) h += '<div class="card"><div class="sec-label" style="margin-top:0">Divisão da família (7 dias)</div>'+nomes.map(function(n){ return '<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-top:1px solid var(--border);"><b>'+esc(n)+'</b><span>colocou para dormir '+quem[n].d+'× · foi acordar '+quem[n].a+'×</span></div>'; }).join('')+'</div>';
+  if (a.length) h += '<div class="sec-label">Seu histórico</div><div class="card" style="padding:4px 12px;">'+a.slice().sort(function(x,y){return y.data.localeCompare(x.data);}).slice(0,30).map(function(x){ var hm = HUMOR5.find(function(m){return m[0]===x.humor;}); return '<div style="padding:10px 0;border-top:1px solid var(--border);display:flex;gap:10px;"><div style="font-size:22px;">'+(hm?hm[1]:'·')+'</div><div style="flex:1;"><div style="font-size:12px;color:var(--muted);">'+fmtData(new Date(x.data+'T12:00:00'))+(x.horas!=null?' · dormiu '+String(x.horas).replace('.',',')+' h':'')+'</div>'+(x.nota?'<div style="font-size:13px;">'+esc(x.nota)+'</div>':'')+'</div><button class="btn-del" onclick="voceApagar(\''+x.data+'\')">🗑</button></div>'; }).join('')+'</div>';
+  el.innerHTML = h;
+}
+
+/* ───────── tendências: versão completa (sono, alimentação, fraldas) ───────── */
+var _tdFrom = null, _tdTo = null, _tdMode = 7;
+var COR_ORDEM = ['#6B3FA0','#1A6B9A','#00838F','#2D6A4F','#E76F28','#C2185B','#8D6E63','#5C6BC0'];
+function isoDia(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function tdN(n){ _tdMode = n; _tdN = n; _tdFrom = _tdTo = null; renderTend(); }
+function tdCustom(){ var t = new Date(), f = new Date(); f.setDate(f.getDate()-13); _tdMode = 'c'; _tdFrom = _tdFrom||isoDia(f); _tdTo = _tdTo||isoDia(t); renderTend(); }
+function tdDatas(){ _tdFrom = ($('td-de')||{}).value || _tdFrom; _tdTo = ($('td-ate')||{}).value || _tdTo; renderTend(); }
+function dadosDia(k, n, fim){
+  var o = window.ST[k]||{}, ref = fim ? new Date(fim+'T00:00:00') : new Date(); ref.setHours(0,0,0,0);
+  var H = 3600000, ciclos = [];
+  (o.sono||[]).forEach(function(r){ getNorma(r).ciclos.forEach(function(c){ var a=iso2ms(c.dormiu), b=c.acordou?iso2ms(c.acordou):(c.dormiu?Date.now():0); if(a&&b>a) ciclos.push({a:a,b:b,c:c}); }); });
+  ciclos.sort(function(x,y){return x.a-y.a;});
+  var ov = function(a,b,x,y){ return Math.max(0, Math.min(b,y)-Math.max(a,x)); };
+  var hojeMs = new Date(); hojeMs.setHours(0,0,0,0); hojeMs = hojeMs.getTime();
+  var dias = [];
+  for (var i=n-1;i>=0;i--){
+    var d = new Date(ref); d.setDate(d.getDate()-i); var t0 = d.getTime(), t1 = t0+86400000;
+    var tot=0, dia=0, naps=[], segs=[];
+    ciclos.forEach(function(c){ var o1 = ov(c.a,c.b,t0,t1); tot += o1; dia += ov(c.a,c.b,t0+7*H,t0+19*H); if (o1>0) segs.push([(Math.max(c.a,t0)-t0)/H,(Math.min(c.b,t1)-t0)/H]); if (c.a>=t0+7*H && c.a<t0+19*H && c.c.acordou) naps.push((c.b-c.a)/60000); });
+    var ac = ciclos.filter(function(c){ return c.c.acordou && c.b>=t0+4*H && c.b<t0+12*H; })[0];
+    var ad = ciclos.filter(function(c){ return c.a>=t0+17*H && c.a<t0+27*H; })[0];
+    var jan = [];
+    for (var j=0;j<ciclos.length-1;j++){ var e=ciclos[j]; if(!e.c.acordou) continue; var nx=ciclos[j+1]; if (e.b>=t0+4*H && e.b<t0+22*H && nx.a>e.b && nx.a-e.b<8*H) jan.push((nx.a-e.b)/60000); }
+    var inDay = function(r){ var t=iso2ms(r.hora); return t>=t0&&t<t1; };
+    var mm = (o.mamadas||[]).filter(inDay), fr = (o.fraldas||[]).filter(inDay), ev = (o.eventos||[]).filter(inDay);
+    var fe = mm.filter(function(m){return m.tipo!=='extracao';}).map(function(m){return iso2ms(m.hora);}).sort();
+    var gaps = []; for (var q=1;q<fe.length;q++) gaps.push((fe[q]-fe[q-1])/H);
+    var temps = ev.filter(function(e){return e.tipo==='temperatura';}).map(function(e){return e.temp;});
+    dias.push({ label:SEMANA[d.getDay()]+(n>9?'':'\n'+pad2(d.getDate())+'/'+pad2(d.getMonth()+1)), t0:t0, passado:t0<hojeMs,
+      total:(tot>0?tot/H:null), dia:dia/H, noite:(tot-dia)/H, naps:naps, napMed:naps.length?mediaArr(naps):null, segs:segs,
+      acordado:(tot>0 && t0<hojeMs)?24-tot/H:null,
+      acordou: ac ? (ac.b-t0)/60000 : null, adormeceu: ad ? (ad.a-t0)/60000 : null, jan:jan,
+      mam:fe.length, feedH:fe.map(function(t){return (t-t0)/H;}), ml: mm.filter(function(m){return m.tipo==='mamadeira';}).reduce(function(s,m){return s+(Number(m.ml)||0);},0),
+      peitoMed: mediaArr(mm.filter(function(m){return m.tipo==='peito'&&m.durMin;}).map(function(m){return m.durMin;})), gap: gaps.length?mediaArr(gaps):null,
+      xixi: fr.filter(function(f){return f.tipo!=='coco';}).length, coco: fr.filter(function(f){return f.tipo!=='xixi';}).length, fra: fr.length,
+      solidos: ev.filter(function(e){return e.tipo==='solido';}).length, tempMax: temps.length?Math.max.apply(null,temps):null,
+      meds: ev.filter(function(e){return e.tipo==='medicamento';}).map(function(e){return e.nome;}) });
+  }
+  return dias;
+}
+function svgEmpilhado(mat, labels, cores, fmt){
+  var W=320,H=140,pl=8,pr=8,pt=16,pb=24, tot = mat.map(function(r){return r.reduce(function(s,x){return s+(x||0);},0);}), mx = Math.max.apply(null,tot);
+  if (!mx) return '<div class="empty" style="padding:14px 0;"><p>Sem dados no período.</p></div>';
+  mx*=1.1; var bw=(W-pl-pr)/mat.length, s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;"><line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" class="g-grid"/>';
+  mat.forEach(function(r,i){ var y=H-pb, bx=pl+i*bw+bw*0.18, ww=bw*0.64; r.forEach(function(v,j){ if(!v) return; var hh=(H-pt-pb)*v/mx; y-=hh; s+='<rect x="'+bx.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+ww.toFixed(1)+'" height="'+Math.max(0.5,hh-0.6).toFixed(1)+'" fill="'+cores[j%cores.length]+'"/>'; }); if (mat.length<=10 && tot[i]) s+='<text x="'+(bx+ww/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" text-anchor="middle" font-size="9" class="g-txt">'+fmt(tot[i])+'</text>'; });
+  labels.forEach(function(l,i){ if (mat.length>14 && i%Math.ceil(mat.length/7)) return; s+='<text x="'+(pl+i*bw+bw/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9" class="g-mut">'+l.split('\n')[0]+'</text>'; });
+  return s+'</svg>';
+}
+function legenda(itens){ return '<div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);margin-top:8px;">'+itens.map(function(i){ return '<span><span style="color:'+i[1]+';">●</span> '+i[0]+'</span>'; }).join('')+'</div>'; }
+function svgRoscaMulti(partes){
+  var t = partes.reduce(function(s,p){return s+p.v;},0); if(!t) return '<div class="empty" style="padding:14px 0;"><p>Sem dados no período.</p></div>';
+  var r=46, C=2*Math.PI*r, off=0, s='<svg viewBox="0 0 120 120" style="width:120px;flex:0 0 120px;"><circle cx="60" cy="60" r="'+r+'" fill="none" class="g-grid" stroke-width="16"/>';
+  partes.forEach(function(p){ var len = C*p.v/t; s+='<circle cx="60" cy="60" r="'+r+'" fill="none" stroke="'+p.cor+'" stroke-width="16" stroke-dasharray="'+len.toFixed(1)+' '+(C-len).toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'" transform="rotate(-90 60 60)"/>'; off+=len; });
+  return '<div style="display:flex;align-items:center;gap:14px;">'+s+'</svg><div style="font-size:12px;line-height:1.8;">'+partes.map(function(p){ return '<span style="color:'+p.cor+';">●</span> '+p.l+': <b>'+Math.round(p.v/t*100)+'%</b>'; }).join('<br>')+'</div></div>';
+}
+function svgTimeline(D, cor){
+  var W=320, pl=36, pr=8, pt=14, rh = D.length<=14?16:8, H = pt+D.length*rh+16, x=function(h){ return pl+(W-pl-pr)*h/24; };
+  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;">';
+  [0,6,12,18,24].forEach(function(h){ s+='<line x1="'+x(h)+'" y1="'+pt+'" x2="'+x(h)+'" y2="'+(H-14)+'" class="g-grid"/><text x="'+x(h)+'" y="'+(H-3)+'" text-anchor="middle" font-size="9" class="g-mut">'+h+'h</text>'; });
+  D.forEach(function(d,i){ var y = pt+i*rh;
+    if (D.length<=14 || i%Math.ceil(D.length/10)===0) s+='<text x="'+(pl-4)+'" y="'+(y+rh*0.7)+'" text-anchor="end" font-size="9" class="g-mut">'+d.label.split('\n')[0]+' '+pad2(new Date(d.t0).getDate())+'</text>';
+    d.segs.forEach(function(g){ s+='<rect x="'+x(g[0]).toFixed(1)+'" y="'+(y+1)+'" width="'+Math.max(1,x(g[1])-x(g[0])).toFixed(1)+'" height="'+(rh-2)+'" rx="2" fill="'+cor+'"/>'; });
+    (d.feedH||[]).forEach(function(h){ s+='<circle cx="'+x(h).toFixed(1)+'" cy="'+(y+rh/2)+'" r="'+(rh>10?2.2:1.5)+'" fill="#E76F28" stroke="#fff" stroke-width=".6"/>'; });
+  });
+  return s+'</svg>'+legenda([['sono',cor],['mamada','#E76F28']])+'<div class="td-media">Os espaços sem cor entre os blocos são as janelas de despertar.</div>';
+}
+function renderTend(){
+  var el = $('tend-conteudo'); if(!el) return;
+  var ids = kidIds(); if(!ids.length){ el.innerHTML=''; return; }
+  if (!_tdK || ids.indexOf(_tdK)<0) _tdK = ids.filter(kidBebe)[0] || ids[0];
+  var k = _tdK, c = kidCor(k), n = _tdN, fim = null;
+  if (_tdMode==='c' && _tdFrom && _tdTo) { var a = new Date(_tdFrom+'T00:00:00'), b = new Date(_tdTo+'T00:00:00'); n = Math.min(60, Math.max(1, Math.round((b-a)/86400000)+1)); fim = _tdTo; }
+  var D = dadosDia(k, n, fim), lb = D.map(function(d){return d.label;}), h = '';
+  var oNum = function(v){ return String(Math.round(v)); }, d1 = function(v){ return String(Math.round(v*10)/10).replace('.',','); };
+  if (ids.length>1) h += '<div class="sheet-kids" style="padding:0 0 10px;">'+ids.map(function(i){ return '<button class="tela-pill'+(i===k?' on':'')+'" style="'+(i===k?'background:'+kidCor(i)+';border-color:'+kidCor(i)+';color:#fff;':'')+'" onclick="tdSet(\''+i+'\')">'+esc(kidNome(i))+'</button>'; }).join('')+'</div>';
+  h += '<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">'+[[7,'7 dias'],[14,'14 dias'],[30,'30 dias']].map(function(p){ return '<button class="tela-pill'+(_tdMode===p[0]?' on':'')+'" onclick="tdN('+p[0]+')">'+p[1]+'</button>'; }).join('')+'<button class="tela-pill'+(_tdMode==='c'?' on':'')+'" onclick="tdCustom()">📅 Datas</button></div>';
+  if (_tdMode==='c') h += '<div style="display:flex;gap:8px;margin-bottom:12px;"><div style="flex:1;"><label style="margin-top:0">De</label><input type="date" id="td-de" value="'+esc(_tdFrom)+'" onchange="tdDatas()"></div><div style="flex:1;"><label style="margin-top:0">Até</label><input type="date" id="td-ate" value="'+esc(_tdTo)+'" onchange="tdDatas()"></div></div>';
+  var comDados = D.filter(function(d){return d.total!=null;}), tots = D.map(function(d){return d.total;}), napsN = D.map(function(d){return d.naps.length;}), todasJan = [].concat.apply([], D.map(function(d){return d.jan;}));
+  var diaM = mediaArr(comDados.map(function(d){return d.dia;})), noiM = mediaArr(comDados.map(function(d){return d.noite;}));
+  var sn = mediaArr(comDados.map(function(d){return d.naps.length;}));
+  h += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;">'
+    + '<div class="stat-comp"><div class="stat-d">Sono médio/dia</div><div class="td-big" style="color:'+c+'">'+fmtHDec(mediaArr(tots))+'</div></div>'
+    + '<div class="stat-comp"><div class="stat-d">Sonecas/dia</div><div class="td-big" style="color:'+c+'">'+(sn==null?'—':d1(sn))+'</div></div>'
+    + '<div class="stat-comp"><div class="stat-d">Janela de despertar</div><div class="td-big" style="color:'+c+'">'+fmtMin(mediaArr(todasJan))+'</div></div>'
+    + '<div class="stat-comp"><div class="stat-d">Soneca média</div><div class="td-big" style="color:'+c+'">'+fmtMin(mediaArr(D.map(function(d){return d.napMed;})))+'</div></div></div>';
+  var card = function(t, body){ return '<div class="card"><div class="sec-label" style="margin-top:0">'+t+'</div>'+body+'</div>'; };
+  h += '<div class="sec-label">Sono</div>';
+  h += card('Sono total por dia', svgLinha(tots, lb, c, fmtHDec, true));
+  h += card('Sono diurno por dia (7h–19h)', svgLinha(D.map(function(d){return d.total!=null?d.dia:null;}), lb, c, fmtHDec, true));
+  h += card('Dia × noite', svgRosca(diaM||0, noiM||0, c));
+  h += card('Duração média das sonecas', svgBarras(D.map(function(d){return d.napMed;}), lb, c, fmtMin)+'<div class="td-media">Sonecas por dia: '+napsN.join(' · ')+'</div>');
+  var maxN = 0; D.forEach(function(d){ if (d.naps.length>maxN) maxN=d.naps.length; }); maxN = Math.min(maxN,8);
+  var mat = D.map(function(d){ var r=[]; for (var i=0;i<maxN;i++) r.push(d.naps[i]||0); return r; }), ordl = []; for (var oi=0;oi<maxN;oi++) ordl.push([(oi+1)+'ª soneca', COR_ORDEM[oi]]);
+  h += card('Sonecas por ordem no dia', maxN?svgEmpilhado(mat, lb, COR_ORDEM, fmtMin)+legenda(ordl):'<div class="empty" style="padding:14px 0;"><p>Sem sonecas no período.</p></div>');
+  var parts = []; for (var pi=0;pi<maxN;pi++){ parts.push({ v:mat.reduce(function(s,r){return s+r[pi];},0), cor:COR_ORDEM[pi], l:(pi+1)+'ª soneca' }); }
+  h += card('Divisão do tempo de soneca', svgRoscaMulti(parts));
+  h += card('Tempo acordado por dia', svgLinha(D.map(function(d){return d.acordado;}), lb, c, fmtHDec, true));
+  var maxJ = 0; D.forEach(function(d){ if(d.jan.length>maxJ) maxJ=d.jan.length; }); maxJ = Math.min(maxJ,8);
+  var jv = [], jl = []; for (var q=0;q<maxJ;q++){ jv.push(mediaArr(D.map(function(d){return d.jan[q];}))); jl.push((q+1)+'ª'); }
+  h += card('Janelas de despertar (média por ordem)', maxJ?svgBarras(jv, jl, c, fmtMin):'<div class="empty" style="padding:14px 0;"><p>Registre acordou e dormiu para ver as janelas.</p></div>');
+  h += card('Linha do tempo dos dias', comDados.length?svgTimeline(D, c):'<div class="empty" style="padding:14px 0;"><p>Sem dados no período.</p></div>');
+  h += card('Hora que acordou', svgLinha(D.map(function(d){return d.acordou;}), lb, c, fmtMinHM));
+  h += card('Hora que adormeceu (noite)', svgLinha(D.map(function(d){return d.adormeceu;}), lb, c, fmtMinHM));
+  var cont = {}; ((window.ST[k]||{}).sono||[]).forEach(function(r){ (r.ciclos||[]).forEach(function(ci){ if(ci.como) cont[ci.como]=(cont[ci.como]||0)+1; }); });
+  var ck = Object.keys(cont).sort(function(a2,b2){return cont[b2]-cont[a2];});
+  if (ck.length) h += card('Como adormece', '<div style="display:flex;gap:6px;flex-wrap:wrap;">'+ck.map(function(x){ var l=(COMO.find(function(y){return y[0]===x;})||[x,x])[1]; return '<span class="badge" style="background:var(--bg);color:var(--txt);">'+l+' · '+cont[x]+'</span>'; }).join('')+'</div>');
+  if (kidBebe(k)) {
+    h += '<div class="sec-label">Alimentação</div>';
+    h += card('Mamadas por dia', svgBarras(D.map(function(d){return d.mam;}), lb, '#E76F28', oNum));
+    if (D.some(function(d){return d.ml;})) h += card('Mamadeira (ml por dia)', svgBarras(D.map(function(d){return d.ml||null;}), lb, '#E76F28', oNum));
+    if (D.some(function(d){return d.peitoMed;})) h += card('Duração média da mamada no peito (min)', svgBarras(D.map(function(d){return d.peitoMed;}), lb, '#E76F28', oNum));
+    h += card('Intervalo médio entre mamadas', svgLinha(D.map(function(d){return d.gap;}), lb, '#E76F28', function(v){ return fmtHDec(v); }, true));
+    if (D.some(function(d){return d.solidos;})) h += card('Refeições de sólidos por dia', svgBarras(D.map(function(d){return d.solidos;}), lb, '#2D6A4F', oNum));
+    h += '<div class="sec-label">Fraldas</div>';
+    h += card('Fraldas por dia', svgEmpilhado(D.map(function(d){return [d.xixi,d.coco];}), lb, ['#4A90B8','#8D6E63'], oNum)+legenda([['xixi','#4A90B8'],['cocô','#8D6E63']]));
+    if (D.some(function(d){return d.tempMax!=null;})) h += '<div class="sec-label">Saúde</div>'+card('Temperatura máxima registrada', svgLinha(D.map(function(d){return d.tempMax;}), lb, '#C0392B', function(v){ return String(v.toFixed(1)).replace('.',','); }));
+    var medc = {}; D.forEach(function(d){ d.meds.forEach(function(m){ medc[m]=(medc[m]||0)+1; }); });
+    if (Object.keys(medc).length) h += card('Medicamentos no período', '<div style="display:flex;gap:6px;flex-wrap:wrap;">'+Object.keys(medc).map(function(m){ return '<span class="badge" style="background:var(--bg);color:var(--txt);">💊 '+esc(m)+' · '+medc[m]+'×</span>'; }).join('')+'</div>');
+  }
+  el.innerHTML = h;
+}
+(function(){ var m = $('modal-vac'), m2 = $('modal-cons'); [m,m2,$('mais-bg')].forEach(function(x){ if(x) x.addEventListener('click',function(e){ if(e.target===x) x.classList.remove('open'); }); }); })();
+
+</script>
+<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.3-fase4 · 2026.12.13d</div>
 </body>
 </html>
