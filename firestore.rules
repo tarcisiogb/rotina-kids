@@ -1,10 +1,102 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function signed() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signed()
+        && request.auth.token.email == 'tarcisiogb@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function casaDoc(casaId) {
+      return get(/databases/$(database)/documents/casas/$(casaId));
+    }
+    function isMember(casaId) {
+      return signed() && request.auth.uid in casaDoc(casaId).data.membros;
+    }
+    function conviteAntes(codigo) {
+      return get(/databases/$(database)/documents/convites/$(codigo));
+    }
+    function conviteDepois(codigo) {
+      return getAfter(/databases/$(database)/documents/convites/$(codigo));
+    }
+
+    // ── App antigo (v1): continua exatamente como era ──
     match /familias/{familyId}/{document=**} {
       allow read, write: if request.auth != null &&
         (request.auth.token.email == 'tarcisiogb@gmail.com' ||
          request.auth.token.email == 'aosantanna@gmail.com');
+    }
+
+    // ── Convites ──
+    match /convites/{codigo} {
+      // quem tem o código consegue ler esse convite; listar só o administrador
+      allow get: if signed();
+      allow list: if isAdmin();
+
+      // convite para nova família: só o administrador
+      // convite para entrar numa família: qualquer membro dela
+      allow create: if signed()
+        && request.resource.data.criadoPor == request.auth.uid
+        && request.resource.data.usadoPor == null
+        && request.resource.data.expiraEm is timestamp
+        && (
+          (request.resource.data.tipo == 'nova' && isAdmin())
+          ||
+          (request.resource.data.tipo == 'entrar'
+            && request.resource.data.casaId is string
+            && isMember(request.resource.data.casaId))
+        );
+
+      // resgatar: marca usadoPor = eu (uso único, dentro da validade)
+      allow update: if signed()
+        && resource.data.usadoPor == null
+        && resource.data.expiraEm > request.time
+        && request.resource.data.usadoPor == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usadoPor', 'usadoEm']);
+
+      allow delete: if false;
+    }
+
+    // ── Famílias (cada uma isolada) ──
+    match /casas/{casaId} {
+      allow read: if signed() && request.auth.uid in resource.data.membros;
+
+      // criar: só junto com o resgate de um convite "nova"
+      allow create: if signed()
+        && request.resource.data.membros == [request.auth.uid]
+        && request.resource.data.conviteUsado is string
+        && conviteAntes(request.resource.data.conviteUsado).data.tipo == 'nova'
+        && conviteAntes(request.resource.data.conviteUsado).data.usadoPor == null
+        && conviteAntes(request.resource.data.conviteUsado).data.expiraEm > request.time
+        && conviteDepois(request.resource.data.conviteUsado).data.usadoPor == request.auth.uid;
+
+      allow update: if signed() && (
+        // membro editando dados da família (sem mexer na lista de membros)
+        (request.auth.uid in resource.data.membros
+          && request.resource.data.membros == resource.data.membros)
+        ||
+        // entrar na família com um convite "entrar" válido
+        (!(request.auth.uid in resource.data.membros)
+          && request.resource.data.membros == resource.data.membros.concat([request.auth.uid])
+          && request.resource.data.membros.size() <= 6
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membros', 'ultimoConvite', 'membrosInfo'])
+          && request.resource.data.ultimoConvite is string
+          && conviteAntes(request.resource.data.ultimoConvite).data.tipo == 'entrar'
+          && conviteAntes(request.resource.data.ultimoConvite).data.casaId == casaId
+          && conviteAntes(request.resource.data.ultimoConvite).data.usadoPor == null
+          && conviteAntes(request.resource.data.ultimoConvite).data.expiraEm > request.time
+          && conviteDepois(request.resource.data.ultimoConvite).data.usadoPor == request.auth.uid)
+      );
+
+      allow delete: if false;
+
+      // todos os registros da família (crianças, meses, dados gerais)
+      match /{document=**} {
+        allow read, write: if isMember(casaId);
+      }
     }
   }
 }
