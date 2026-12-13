@@ -5656,7 +5656,7 @@ function fmtMin(min){ if (min==null||isNaN(min)) return '—'; min=Math.round(mi
 function mediaArr(a){ var v=a.filter(function(x){return x!=null&&!isNaN(x);}); return v.length ? v.reduce(function(s,x){return s+x;},0)/v.length : null; }
 function dadosDia(k, n){
   var o = window.ST[k]||{}, hoje0 = new Date(); hoje0.setHours(0,0,0,0);
-  var ciclos = []; (o.sono||[]).forEach(function(r){ getNorma(r).ciclos.forEach(function(c){ var a=iso2ms(c.dormiu), b=c.acordou?iso2ms(c.acordou):(c.dormiu&&getOpenSleep(k)&&Date.now()-a<14*3600000?Date.now():0); if(a&&b>a) ciclos.push({a:a,b:b,c:c}); }); });
+  var ciclos = []; (o.sono||[]).forEach(function(r){ getNorma(r).ciclos.forEach(function(c){ var a=iso2ms(c.dormiu), b=c.acordou?iso2ms(c.acordou):(c.dormiu&&getOpenSleep(k)&&Date.now()-a<14*3600000?Date.now():0); if(a&&b>a){ var r0=getNorma(r).ciclos[0], s0=r0&&r0.dormiu?new Date(r0.dormiu):new Date(a); s0.setHours(0,0,0,0); ciclos.push({a:a,b:b,c:c,rd:s0.getTime()}); } }); });
   ciclos.sort(function(x,y){return x.a-y.a;});
   var dias = [];
   for (var i=n-1;i>=0;i--){
@@ -6006,6 +6006,8 @@ function renderVoce(){
 }
 
 /* ───────── tendências: versão completa (sono, alimentação, fraldas) ───────── */
+var _tdModo = (function(){ try { return localStorage.getItem('rk_tend_modo')==='ciclo'?'ciclo':'relogio'; } catch(e){ return 'relogio'; } })();
+function tdModo(m){ _tdModo=m; try{ localStorage.setItem('rk_tend_modo',m); }catch(e){} renderTend(); }
 var _tdFrom = null, _tdTo = null, _tdMode = 7;
 var COR_ORDEM = ['#6B3FA0','#1A6B9A','#00838F','#2D6A4F','#E76F28','#C2185B','#8D6E63','#5C6BC0'];
 function isoDia(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
@@ -6015,7 +6017,7 @@ function tdDatas(){ _tdFrom = ($('td-de')||{}).value || _tdFrom; _tdTo = ($('td-
 function dadosDia(k, n, fim){
   var o = window.ST[k]||{}, ref = fim ? new Date(fim+'T00:00:00') : new Date(); ref.setHours(0,0,0,0);
   var H = 3600000, ciclos = [];
-  (o.sono||[]).forEach(function(r){ getNorma(r).ciclos.forEach(function(c){ var a=iso2ms(c.dormiu), b=c.acordou?iso2ms(c.acordou):(c.dormiu?Date.now():0); if(a&&b>a) ciclos.push({a:a,b:b,c:c}); }); });
+  (o.sono||[]).forEach(function(r){ getNorma(r).ciclos.forEach(function(c){ var a=iso2ms(c.dormiu), b=c.acordou?iso2ms(c.acordou):(c.dormiu&&getOpenSleep(k)&&Date.now()-a<14*3600000?Date.now():0); if(a&&b>a){ var r0=getNorma(r).ciclos[0], s0=r0&&r0.dormiu?new Date(r0.dormiu):new Date(a); s0.setHours(0,0,0,0); ciclos.push({a:a,b:b,c:c,rd:s0.getTime()}); } }); });
   ciclos.sort(function(x,y){return x.a-y.a;});
   var ov = function(a,b,x,y){ return Math.max(0, Math.min(b,y)-Math.max(a,x)); };
   var hojeMs = new Date(); hojeMs.setHours(0,0,0,0); hojeMs = hojeMs.getTime();
@@ -6023,7 +6025,7 @@ function dadosDia(k, n, fim){
   for (var i=n-1;i>=0;i--){
     var d = new Date(ref); d.setDate(d.getDate()-i); var t0 = d.getTime(), t1 = t0+86400000;
     var tot=0, dia=0, naps=[], segs=[];
-    ciclos.forEach(function(c){ var o1 = ov(c.a,c.b,t0,t1); tot += o1; dia += ov(c.a,c.b,t0+7*H,t0+19*H); if (o1>0) segs.push([(Math.max(c.a,t0)-t0)/H,(Math.min(c.b,t1)-t0)/H]); if (c.a>=t0+7*H && c.a<t0+19*H && c.c.acordou) naps.push((c.b-c.a)/60000); });
+    ciclos.forEach(function(c){ var o1, o2; if (_tdModo==='ciclo') { if (c.rd!==t0) { o1=0; o2=0; } else { o1=c.b-c.a; var hi=new Date(c.a).getHours(); o2=(hi>=7&&hi<19)?o1:0; } } else { o1=ov(c.a,c.b,t0,t1); o2=ov(c.a,c.b,t0+7*H,t0+19*H); } tot += o1; dia += o2; if (ov(c.a,c.b,t0,t1)>0) segs.push([(Math.max(c.a,t0)-t0)/H,(Math.min(c.b,t1)-t0)/H]); if (c.a>=t0+7*H && c.a<t0+19*H && c.c.acordou) naps.push((c.b-c.a)/60000); });
     var ac = ciclos.filter(function(c){ return c.c.acordou && c.b>=t0+4*H && c.b<t0+12*H; })[0];
     var ad = ciclos.filter(function(c){ return c.a>=t0+17*H && c.a<t0+27*H; })[0];
     var jan = [];
@@ -6082,6 +6084,7 @@ function renderTend(){
   if (ids.length>1) h += '<div class="sheet-kids" style="padding:0 0 10px;">'+ids.map(function(i){ return '<button class="tela-pill'+(i===k?' on':'')+'" style="'+(i===k?'background:'+kidCor(i)+';border-color:'+kidCor(i)+';color:#fff;':'')+'" onclick="tdSet(\''+i+'\')">'+esc(kidNome(i))+'</button>'; }).join('')+'</div>';
   h += '<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">'+[[7,'7 dias'],[14,'14 dias'],[30,'30 dias']].map(function(p){ return '<button class="tela-pill'+(_tdMode===p[0]?' on':'')+'" onclick="tdN('+p[0]+')">'+p[1]+'</button>'; }).join('')+'<button class="tela-pill'+(_tdMode==='c'?' on':'')+'" onclick="tdCustom()">📅 Datas</button></div>';
   if (_tdMode==='c') h += '<div style="display:flex;gap:8px;margin-bottom:12px;"><div style="flex:1;"><label style="margin-top:0">De</label><input type="date" id="td-de" value="'+esc(_tdFrom)+'" onchange="tdDatas()"></div><div style="flex:1;"><label style="margin-top:0">Até</label><input type="date" id="td-ate" value="'+esc(_tdTo)+'" onchange="tdDatas()"></div></div>';
+  h += '<div style="margin-bottom:12px;"><div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Como contar o sono de cada dia</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="tela-pill'+(_tdModo==='relogio'?' on':'')+'" onclick="tdModo(\'relogio\')">🕛 Por dia (0h–24h)</button><button class="tela-pill'+(_tdModo==='ciclo'?' on':'')+'" onclick="tdModo(\'ciclo\')">🌙 Por ciclo</button></div><div style="font-size:11px;color:var(--muted);margin-top:4px;">'+(_tdModo==='ciclo'?'A noite inteira conta no dia em que começou a dormir.':'O sono é dividido à meia-noite: cada dia mostra só as horas dormidas entre 0h e 24h.')+'</div></div>';
   var comDados = D.filter(function(d){return d.total!=null;}), tots = D.map(function(d){return d.total;}), napsN = D.map(function(d){return d.naps.length;}), todasJan = [].concat.apply([], D.map(function(d){return d.jan;}));
   var diaM = mediaArr(comDados.map(function(d){return d.dia;})), noiM = mediaArr(comDados.map(function(d){return d.noite;}));
   var sn = mediaArr(comDados.map(function(d){return d.naps.length;}));
@@ -6278,6 +6281,6 @@ function impConfirmar(){
 })();
 
 </script>
-<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.4-import · 2026.12.13g</div>
+<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.4-import · 2026.12.13i</div>
 </body>
 </html>
