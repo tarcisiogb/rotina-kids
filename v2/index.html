@@ -329,6 +329,8 @@
   </div>
 </div>
 
+<div id="offline-bar" style="display:none;background:#92400E;color:#fff;text-align:center;font-size:12px;padding:6px;position:sticky;top:0;z-index:300;">📴 Sem internet — o que você registrar fica salvo e sincroniza quando voltar</div>
+
 <div id="appScreen" style="display:none;max-width:100%;overflow-x:hidden;">
   <div class="topbar">
     <div class="topbar-row">
@@ -356,6 +358,7 @@
   <!-- SONO -->
   <div id="sec-sono" class="sec on">
     <div id="open-sleep-alerts"></div>
+    <div id="hoje-wrap"></div>
     <div class="sec-label">Registrar agora</div>
     <div class="sono-quick">
       <div class="sono-card sono-card-moon" onclick="abrirModalSono('dormiu')">
@@ -5066,6 +5069,136 @@ setInterval(function(){ var s=$('sec-bebe'); if(s && s.classList.contains('on') 
 document.addEventListener('DOMContentLoaded', function(){ setAuthModo('entrar'); });
 
 </script>
-<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.0-fase1 · 2026.12.13a</div>
+<script>
+// ═══ FASE 2: previsão de soneca, relógio 24h, sono com 1 toque, conflitos, offline ═══
+var JANELAS = [ // idade em meses até: [min,max] minutos acordado
+  [1,[45,60]],[2,[60,90]],[3,[75,120]],[4,[90,120]],[6,[120,150]],[8,[120,180]],[10,[150,210]],[18,[180,240]],[36,[300,360]]
+];
+function janelaAcordado(nasc){
+  var m = idadeMeses(nasc);
+  for (var i=0;i<JANELAS.length;i++) if (m < JANELAS[i][0]) return JANELAS[i][1];
+  return null;
+}
+function intervalosSono(k, d0, d1){ // intervalos [ini,fim,aberto] em ms dentro de [d0,d1]
+  var out = [];
+  ((window.ST[k]||{}).sono||[]).forEach(function(r){
+    getNorma(r).ciclos.forEach(function(c){
+      if (!c.dormiu) return;
+      var a = new Date(c.dormiu).getTime(), aberto = !c.acordou, b = aberto ? Date.now() : new Date(c.acordou).getTime();
+      if (isNaN(a)||isNaN(b)||b<d0||a>d1) return;
+      out.push([Math.max(a,d0), Math.min(b,d1), aberto]);
+    });
+  });
+  return out;
+}
+function ultimoAcordar(k){
+  var u = 0;
+  ((window.ST[k]||{}).sono||[]).forEach(function(r){ getNorma(r).ciclos.forEach(function(c){ if(c.acordou){ var t=new Date(c.acordou).getTime(); if(t>u&&t<=Date.now()+60000) u=t; } }); });
+  return u;
+}
+function hhmm(ms){ return new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function previsaoSono(k){
+  if (getOpenSleep(k)) return {estado:'dormindo'};
+  var j = janelaAcordado(kidInfo(k).nascimento); if(!j) return null;
+  var u = ultimoAcordar(k); if(!u) return {estado:'semdados'};
+  var a = u+j[0]*60000, b = u+j[1]*60000, agora = Date.now();
+  var noite = new Date(a).getHours()>=18 || new Date(a).getHours()<5;
+  return {estado:'acordado', desde:u, de:a, ate:b, agora:agora, noite:noite,
+    status: agora<a?'cedo':agora<=b?'agora':'passou'};
+}
+function arcoPath(cx,cy,r,a0,a1){
+  var p=function(a){var t=(a-90)*Math.PI/180;return [cx+r*Math.cos(t),cy+r*Math.sin(t)];};
+  if (a1-a0>=359.9) a1=a0+359.9;
+  var s=p(a0), e=p(a1), large=(a1-a0)>180?1:0;
+  return 'M'+s[0].toFixed(1)+' '+s[1].toFixed(1)+' A'+r+' '+r+' 0 '+large+' 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1);
+}
+function relogioSvg(k){
+  var d0 = new Date(); d0.setHours(0,0,0,0); var t0 = d0.getTime(), t1 = t0+86400000;
+  var cor = kidCor(k), C=90, R=66;
+  var ang = function(ms){return (ms-t0)/86400000*360;};
+  var s = '<svg viewBox="0 0 180 180" style="width:100%;max-width:230px;cursor:pointer;" onclick="relogioToque(event,\''+k+'\')">'
+    + '<circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="none" stroke="#EAE7E1" stroke-width="16"/>';
+  intervalosSono(k,t0,t1).forEach(function(i){ s += '<path d="'+arcoPath(C,C,R,ang(i[0]),Math.max(ang(i[1]),ang(i[0])+1.5))+'" fill="none" stroke="'+cor+'" stroke-width="16" stroke-linecap="butt" opacity="'+(i[2]?0.55:1)+'"/>'; });
+  [0,6,12,18].forEach(function(h){ var a=(h/24*360-90)*Math.PI/180; s+='<text x="'+(C+(R+20)*Math.cos(a)).toFixed(1)+'" y="'+(C+(R+20)*Math.sin(a)+3).toFixed(1)+'" text-anchor="middle" font-size="9" fill="#999">'+h+'h</text>'; });
+  var ev = ((window.ST[k]||{}).mamadas||[]).map(function(m){return [m.hora,'#E76F28'];}).concat(((window.ST[k]||{}).fraldas||[]).map(function(f){return [f.hora,'#8D6E63'];}));
+  ev.forEach(function(e){ var ms=new Date(e[0]).getTime(); if(isNaN(ms)||ms<t0||ms>=t1) return; var a=(ang(ms)-90)*Math.PI/180; s+='<circle cx="'+(C+(R+11)*Math.cos(a)).toFixed(1)+'" cy="'+(C+(R+11)*Math.sin(a)).toFixed(1)+'" r="2.6" fill="'+e[1]+'"/>'; });
+  var an = (ang(Date.now())-90)*Math.PI/180;
+  s += '<line x1="'+C+'" y1="'+C+'" x2="'+(C+(R-10)*Math.cos(an)).toFixed(1)+'" y2="'+(C+(R-10)*Math.sin(an)).toFixed(1)+'" stroke="#222" stroke-width="2" stroke-linecap="round"/><circle cx="'+C+'" cy="'+C+'" r="3" fill="#222"/>';
+  var open = getOpenSleep(k);
+  s += '<text x="'+C+'" y="'+(C+22)+'" text-anchor="middle" font-size="10" fill="#666">'+(open?'😴 dormindo':'☀️ acordado')+'</text>';
+  return s+'</svg>';
+}
+function relogioToque(ev,k){
+  var svg = ev.currentTarget, r = svg.getBoundingClientRect();
+  var x = (ev.clientX-r.left)/r.width*180-90, y = (ev.clientY-r.top)/r.height*180-90;
+  if (Math.sqrt(x*x+y*y) < 35) return;
+  var a = (Math.atan2(y,x)*180/Math.PI+90+360)%360, min = Math.round(a/360*1440/5)*5;
+  var d = new Date(); d.setHours(Math.floor(min/60)%24, min%60, 0, 0);
+  var p=function(n){return String(n).padStart(2,'0');};
+  var iso = d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+  abrirModalSono(getOpenSleep(k)?'acordou':'dormiu');
+  selectSonoChild(k);
+  document.getElementById('inp-sono-hora').value = iso;
+  selectSonoChild(k);
+}
+function sonoUmToque(k){
+  var open = getOpenSleep(k);
+  window._sonoTipo = open?'acordou':'dormiu'; window._sonoChild = k; window._sonoQuem = null;
+  document.getElementById('inp-sono-hora').value = localISOString();
+  document.getElementById('inp-sono-obs').value = '';
+  confirmarSono();
+  setTimeout(renderHoje, 150);
+}
+function renderHoje(){
+  var el = document.getElementById('hoje-wrap'); if(!el || !window.FAM) return;
+  el.innerHTML = kids().length ? '<div class="sec-label">Hoje</div>' + kidIds().map(function(k){
+    var c = kidCor(k), p = previsaoSono(k), open = getOpenSleep(k), txt='';
+    if (p && p.estado==='acordado') {
+      var rotulo = p.noite ? 'hora de dormir' : 'próxima soneca';
+      if (p.status==='cedo') txt = '🔮 '+rotulo+' entre <b>'+hhmm(p.de)+'</b> e <b>'+hhmm(p.ate)+'</b> (acordado desde '+hhmm(p.desde)+')';
+      else if (p.status==='agora') txt = '😴 <b>Janela de sono agora</b> — até '+hhmm(p.ate)+' (acordado desde '+hhmm(p.desde)+')';
+      else txt = '⚠️ Passou da janela ideal ('+hhmm(p.ate)+'). Tente colocar para dormir.';
+    } else if (p && p.estado==='dormindo') {
+      var o = open.registro.ciclos ? open.registro.ciclos[open.cicloIdx] : open.registro;
+      txt = '😴 Dormindo desde '+hhmm(new Date(o.dormiu).getTime())+' · '+Math.round((Date.now()-new Date(o.dormiu).getTime())/60000)+'min';
+    } else if (p && p.estado==='semdados') txt = 'Registre o primeiro "acordou" para ver a previsão da soneca.';
+    else txt = 'Previsão de soneca não se aplica nesta idade.';
+    return '<div class="card" style="border-left:4px solid '+c+';"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><div style="flex:0 0 150px;min-width:130px;">'+relogioSvg(k)+'</div>'
+      + '<div style="flex:1;min-width:150px;"><div class="badge badge-'+k+'" style="margin-bottom:8px;">'+esc(kidTag(k))+'</div><div style="font-size:13px;line-height:1.5;margin-bottom:10px;">'+txt+'</div>'
+      + '<button class="btn btn-sm btn-primary" style="background:'+c+';" onclick="sonoUmToque(\''+k+'\')">'+(open?'☀️ Acordou agora':'🌙 Dormiu agora')+'</button>'
+      + '<div style="font-size:10px;color:var(--muted);margin-top:8px;">Toque no relógio para registrar num horário. 🟠 mamada · 🟤 fralda</div></div></div></div>';
+  }).join('') : '';
+}
+// conflito: criança dormindo com tela ligada
+(function(){
+  var rg = renderAlertasGlobais;
+  renderAlertasGlobais = function(){
+    rg();
+    var el = document.getElementById('alertas-globais'); if(!el) return;
+    var h = '';
+    kidIds().forEach(function(k){
+      if (!getOpenSleep(k)) return;
+      (window.ST.telaAberta||[]).forEach(function(s){ if(s[k]&&!s[k].fim) h += '<div class="alert-banner alert-saude"><div style="flex:1;font-size:13px;">⚠️ <b>'+esc(kidNome(k))+'</b> está registrado como dormindo e com tela ligada ao mesmo tempo. Encerre um dos dois.</div></div>'; });
+      var t = (window.ST[k]||{}).timerAtivo; if(t) h += '<div class="alert-banner alert-saude"><div style="flex:1;font-size:13px;">⚠️ <b>'+esc(kidNome(k))+'</b> está dormindo com mamada em andamento. Pare o cronômetro.</div></div>';
+    });
+    el.insertAdjacentHTML('afterbegin', h);
+  };
+  var ra = renderAll;
+  renderAll = function(){ ra(); safe(renderHoje); };
+  window.V2ui.refresh = renderAll;
+})();
+setInterval(function(){ if(window.FAM && !document.querySelector('.modal-bg.open')) safe(renderHoje); }, 60000);
+
+// offline
+function avisoOffline(){
+  var b = document.getElementById('offline-bar'); if(!b) return;
+  b.style.display = navigator.onLine ? 'none' : 'block';
+}
+window.addEventListener('online', avisoOffline); window.addEventListener('offline', avisoOffline);
+document.addEventListener('DOMContentLoaded', avisoOffline);
+if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+
+</script>
+<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.1-fase2 · 2026.12.13b</div>
 </body>
 </html>
