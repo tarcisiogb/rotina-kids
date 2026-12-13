@@ -5663,7 +5663,7 @@ function dadosDia(k, n){
     var d = new Date(hoje0); d.setDate(d.getDate()-i); var t0 = d.getTime(), t1 = t0+86400000, H = 3600000;
     var ov = function(a,b,x,y){ return Math.max(0, Math.min(b,y)-Math.max(a,x)); };
     var tot=0, dia=0, naps=[];
-    ciclos.forEach(function(c){ tot += ov(c.a,c.b,t0,t1); dia += ov(c.a,c.b,t0+7*H,t0+19*H); if (c.a>=t0+7*H && c.a<t0+19*H && c.c.acordou) naps.push((c.b-c.a)/60000); });
+    ciclos.forEach(function(c){ tot += ov(c.a,c.b,t0,t1); dia += ov(c.a,c.b,t0+7*H,t0+19*H); if (c.a>=t0+7*H && c.a<t0+19*H && c.c.acordou && (c.b-c.a)<4*H) naps.push((c.b-c.a)/60000); });
     var ac = ciclos.filter(function(c){ return c.c.acordou && c.b>=t0+4*H && c.b<t0+12*H; })[0];
     var ad = ciclos.filter(function(c){ return c.a>=t0+17*H && c.a<t0+27*H; })[0];
     var jan = [];
@@ -6037,7 +6037,7 @@ function dadosDia(k, n, fim){
   for (var i=n-1;i>=0;i--){
     var d = new Date(ref); d.setDate(d.getDate()-i); var t0 = d.getTime(), t1 = t0+86400000;
     var tot=0, dia=0, naps=[], segs=[];
-    ciclos.forEach(function(c){ var o1, o2; if (_tdModo==='ciclo') { if (c.rd!==t0) { o1=0; o2=0; } else { o1=c.b-c.a; var hi=new Date(c.a).getHours(); o2=(hi>=7&&hi<19)?o1:0; } } else { o1=ov(c.a,c.b,t0,t1); o2=ov(c.a,c.b,t0+7*H,t0+19*H); } tot += o1; dia += o2; if (ov(c.a,c.b,t0,t1)>0) segs.push([(Math.max(c.a,t0)-t0)/H,(Math.min(c.b,t1)-t0)/H]); if (c.a>=t0+7*H && c.a<t0+19*H && c.c.acordou) naps.push((c.b-c.a)/60000); });
+    ciclos.forEach(function(c){ var o1, o2; if (_tdModo==='ciclo') { if (c.rd!==t0) { o1=0; o2=0; } else { o1=c.b-c.a; var hi=new Date(c.a).getHours(); o2=(hi>=7&&hi<19)?o1:0; } } else { o1=ov(c.a,c.b,t0,t1); o2=ov(c.a,c.b,t0+7*H,t0+19*H); } tot += o1; dia += o2; if (ov(c.a,c.b,t0,t1)>0) segs.push([(Math.max(c.a,t0)-t0)/H,(Math.min(c.b,t1)-t0)/H]); if (c.a>=t0+7*H && c.a<t0+19*H && c.c.acordou && (c.b-c.a)<4*H) naps.push((c.b-c.a)/60000); });
     var ac = ciclos.filter(function(c){ return c.c.acordou && c.b>=t0+4*H && c.b<t0+12*H; })[0];
     var ad = ciclos.filter(function(c){ return c.a>=t0+17*H && c.a<t0+27*H; })[0];
     var jan = [];
@@ -6098,7 +6098,7 @@ function renderTend(){
   if (_tdMode==='c') h += '<div style="display:flex;gap:8px;margin-bottom:12px;"><div style="flex:1;"><label style="margin-top:0">De</label><input type="date" id="td-de" value="'+esc(_tdFrom)+'" onchange="tdDatas()"></div><div style="flex:1;"><label style="margin-top:0">Até</label><input type="date" id="td-ate" value="'+esc(_tdTo)+'" onchange="tdDatas()"></div></div>';
   h += '<div style="margin-bottom:12px;"><div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Como contar o sono de cada dia</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="tela-pill'+(_tdModo==='relogio'?' on':'')+'" onclick="tdModo(\'relogio\')">🕛 Por dia (0h–24h)</button><button class="tela-pill'+(_tdModo==='ciclo'?' on':'')+'" onclick="tdModo(\'ciclo\')">🌙 Por ciclo</button></div><div style="font-size:11px;color:var(--muted);margin-top:4px;">'+(_tdModo==='ciclo'?'A noite inteira conta no dia em que começou a dormir.':'O sono é dividido à meia-noite: cada dia mostra só as horas dormidas entre 0h e 24h.')+'</div></div>';
   var comDados = D.filter(function(d){return d.total!=null;}), tots = D.map(function(d){return d.total;}), napsN = D.map(function(d){return d.naps.length;}), todasJan = [].concat.apply([], D.map(function(d){return d.jan;}));
-  var NP = D.some(function(d){return d.naps.length>0;});
+  var NP = D.reduce(function(s,d){return s+d.naps.length;},0) >= Math.max(3, Math.round(D.length*0.15));
   var diaM = mediaArr(comDados.map(function(d){return d.dia;})), noiM = mediaArr(comDados.map(function(d){return d.noite;}));
   var sn = mediaArr(comDados.map(function(d){return d.naps.length;}));
   h += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;">'
@@ -6399,6 +6399,6 @@ function epAbrir(){
 })();
 
 </script>
-<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.5 · 2026.12.13k</div>
+<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.5 · 2026.12.13l</div>
 </body>
 </html>
