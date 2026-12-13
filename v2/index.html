@@ -5163,6 +5163,7 @@ function intervalosSono(k, d0, d1){ // intervalos [ini,fim,aberto] em ms dentro 
       if (!c.dormiu) return;
       var a = new Date(c.dormiu).getTime(), aberto = !c.acordou, b = aberto ? Date.now() : new Date(c.acordou).getTime();
       if (isNaN(a)||isNaN(b)||b<d0||a>d1) return;
+      if (aberto && (!getOpenSleep(k) || Date.now()-a > 14*3600000)) return; // ciclo esquecido em aberto não vira barra
       out.push([Math.max(a,d0), Math.min(b,d1), aberto]);
     });
   });
@@ -6120,6 +6121,6 @@ function renderTend(){
 (function(){ var m = $('modal-vac'), m2 = $('modal-cons'); [m,m2,$('mais-bg')].forEach(function(x){ if(x) x.addEventListener('click',function(e){ if(e.target===x) x.classList.remove('open'); }); }); })();
 
 </script>
-<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.3-fase4 · 2026.12.13d</div>
+<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.3-fase4 · 2026.12.13e</div>
 </body>
 </html>
