@@ -279,6 +279,50 @@
       white-space:nowrap;
     }
     .btn-temp:active { opacity:.75; }
+      /* ── FASE 3 ── */
+    :root{--grid:#EAE7E1;}
+    .g-grid{stroke:var(--grid);} .g-txt{fill:var(--txt);} .g-mut{fill:var(--muted);}
+    .modal{border-radius:24px 24px 0 0;animation:subir .22s ease-out;}
+    .modal::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--border);margin:-12px auto 14px;}
+    @keyframes subir{from{transform:translateY(40px);opacity:.4;}to{transform:none;opacity:1;}}
+    .fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:30px;line-height:1;display:none;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.28);z-index:300;cursor:pointer;transition:transform .15s;}
+    .fab:active{transform:scale(.92);}
+    body.tem-timer{padding-bottom:170px;}
+    #timer-bar{position:fixed;left:12px;right:84px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:290;display:none;}
+    .tb-row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-left:5px solid var(--green);border-radius:14px;padding:8px 10px;margin-top:6px;box-shadow:0 4px 14px rgba(0,0,0,.18);}
+    .tb-ico{font-size:20px;} .tb-info{flex:1;min-width:0;display:flex;flex-direction:column;font-size:12px;} .tb-info b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .tb-t{font-family:'Archivo',sans-serif;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;}
+    .tb-btn{border:none;background:var(--bg);color:var(--txt);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;cursor:pointer;}
+    .tb-stop{background:var(--green);color:#fff;}
+    .toast{bottom:96px;}
+    .sheet-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:510;align-items:flex-end;}
+    .sheet-bg.open{display:flex;}
+    .sheet{background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px calc(22px + env(safe-area-inset-bottom,0px));width:100%;max-height:88vh;overflow-y:auto;animation:subir .22s ease-out;}
+    .sheet-grab{width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 12px;}
+    .sheet-kids{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;font-size:14px;}
+    .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+    .sheet-item{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:12px 4px 10px;cursor:pointer;font-family:'Inter',sans-serif;color:var(--txt);min-height:92px;}
+    .sheet-item:active{transform:scale(.96);}
+    .sheet-ico{font-size:26px;line-height:1.1;} .sheet-lb{font-size:12px;font-weight:700;text-align:center;line-height:1.2;} .sheet-ha{font-size:10px;color:var(--muted);}
+    .ajuste-min{display:flex;gap:6px;margin-top:6px;} .ajuste-min button{flex:1;border:1.5px solid var(--border);background:var(--card);color:var(--txt);border-radius:10px;padding:8px 0;font-size:12px;font-weight:700;cursor:pointer;}
+    .sons-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px;}
+    .som-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--bg);border:2px solid var(--border);border-radius:16px;padding:12px;cursor:pointer;font-family:'Inter',sans-serif;color:var(--txt);text-align:left;font-size:11px;}
+    .som-card b{font-size:13px;} .som-card span:last-child{color:var(--muted);} .som-ico{font-size:24px;}
+    .som-card.on{border-color:var(--purple);background:var(--purple-l);}
+    .td-big{font-family:'Archivo',sans-serif;font-weight:800;font-size:22px;margin-top:2px;} .td-media{font-size:12px;color:var(--muted);margin-top:6px;}
+    /* modo noite: mesma paleta, tons escurecidos */
+    html.noite{--bg:#0F1115;--card:#1A1D24;--txt:#ECE9E2;--muted:#9AA0AA;--border:#2B303A;--yellow-l:#2E2A18;--grid:#2B303A;
+      --amber-l:#3A281B;--red-l:#3B1F1F;--blue-l:#16293A;--purple-l:#2B2142;--lucas-l:#16293A;--clara-l:#2B2142;--green-x:#173826;color-scheme:dark;}
+    html.noite .tabs,html.noite .modal,html.noite .sheet,html.noite .btn-outline,html.noite .corr-block,html.noite .login-box,html.noite .btn-google{background:var(--card);color:var(--txt);}
+    html.noite input,html.noite select,html.noite textarea{background:#12151B;color:var(--txt);border-color:var(--border);}
+    html.noite .comp-bar-empty{background:#2B303A;} html.noite .insight-neutral{background:#1E232C;border-color:#2B303A;}
+    html.noite .tab.on{color:var(--green-l);border-bottom-color:var(--green-l);}
+    html.noite .child-btn,html.noite .quem-btn,html.noite .filtro-btn,html.noite .tipo-pill,html.noite .tela-pill{background:var(--card);color:var(--txt);}
+    html.noite .tela-pill.on,html.noite .child-btn.on,html.noite .quem-btn.on,html.noite .filtro-btn.on,html.noite .tipo-pill.on{color:#fff;}
+    html.noite .toast{background:#ECE9E2;color:#111;}
+    html.noite .fab,html.noite .tb-stop{background:var(--green-l);color:#0F1115;}
+    html.noite [class*="badge-"]{background:#2B303A !important;}
+    .topbar-btns{display:flex;gap:6px;align-items:center;}
   </style>
 </head>
 <body>
@@ -335,7 +379,7 @@
   <div class="topbar">
     <div class="topbar-row">
       <div><h1>Rotina Kids 👶</h1><div class="topbar-sub" id="topbarSub">—</div></div>
-      <button class="btn-signout" onclick="signOut()">Sair</button>
+      <div class="topbar-btns"><button class="btn-signout" id="btn-noite" onclick="alternarNoite()" title="Modo noite">🌙</button><button class="btn-signout" onclick="signOut()">Sair</button></div>
     </div>
   </div>
 
@@ -345,6 +389,7 @@
   <div class="tabs">
     <div class="tab on" onclick="tab('sono',this)">😴 Sono</div>
     <div class="tab"    onclick="tab('bebe',this)">🍼 Bebê</div>
+    <div class="tab"    onclick="tab('tend',this)">📈 Tendências</div>
     <div class="tab"    onclick="tab('saude',this)">🏥 Saúde</div>
     <div class="tab"    onclick="tab('tela',this)">📱 Tela</div>
     <div class="tab"    onclick="tab('comparativo',this)">📊 Comparativo</div>
@@ -380,6 +425,7 @@
   <div id="sec-bebe" class="sec"><div id="bebe-conteudo"></div></div>
 
   <!-- FAMÍLIA -->
+  <div id="sec-tend" class="sec"><div id="tend-conteudo"></div></div>
   <div id="sec-familia" class="sec"></div>
 
   <!-- SAÚDE -->
@@ -926,6 +972,10 @@
 </div>
 
 <div class="modal-bg" id="modal-bebe"><div class="modal" id="modal-bebe-box"></div></div>
+<div class="modal-bg" id="modal-sons"><div class="modal" id="modal-sons-box"></div></div>
+<div class="sheet-bg" id="sheet-bg" onclick="if(event.target===this)fecharSheet()"><div class="sheet" id="sheet"></div></div>
+<div id="timer-bar"></div>
+<button class="fab" id="fab" onclick="abrirSheet()" aria-label="Registrar">＋</button>
 
 <div class="toast" id="toast"></div>
 
@@ -967,7 +1017,7 @@
   window.ST = { telaAberta: [], resumos: [], insights: [] };
 
   // Campos persistidos por mês (alta frequência) e por criança (baixa frequência)
-  const CAMPOS_MES = ['sono', 'tela', 'mamadas', 'fraldas'];
+  const CAMPOS_MES = ['sono', 'tela', 'mamadas', 'fraldas', 'eventos'];
   const CAMPOS_META = ['doencas', 'crescimento'];
 
   function canon(v) {
@@ -5116,21 +5166,21 @@ function relogioSvg(k){
   var d0 = new Date(); d0.setHours(0,0,0,0); var t0 = d0.getTime(), t1 = t0+86400000;
   var cor = kidCor(k), C=90, R=66;
   var ang = function(ms){return (ms-t0)/86400000*360;};
-  var s = '<svg viewBox="0 0 180 180" style="width:100%;max-width:230px;cursor:pointer;" onclick="relogioToque(event,\''+k+'\')">'
-    + '<circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="none" stroke="#EAE7E1" stroke-width="16"/>';
+  var s = '<svg viewBox="-8 -2 196 184" style="width:100%;max-width:230px;cursor:pointer;" onclick="relogioToque(event,\''+k+'\')">'
+    + '<circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="none" class="g-grid" stroke-width="16"/>';
   intervalosSono(k,t0,t1).forEach(function(i){ s += '<path d="'+arcoPath(C,C,R,ang(i[0]),Math.max(ang(i[1]),ang(i[0])+1.5))+'" fill="none" stroke="'+cor+'" stroke-width="16" stroke-linecap="butt" opacity="'+(i[2]?0.55:1)+'"/>'; });
-  [0,6,12,18].forEach(function(h){ var a=(h/24*360-90)*Math.PI/180; s+='<text x="'+(C+(R+20)*Math.cos(a)).toFixed(1)+'" y="'+(C+(R+20)*Math.sin(a)+3).toFixed(1)+'" text-anchor="middle" font-size="9" fill="#999">'+h+'h</text>'; });
+  [0,6,12,18].forEach(function(h){ var a=(h/24*360-90)*Math.PI/180; s+='<text x="'+(C+(R+20)*Math.cos(a)).toFixed(1)+'" y="'+(C+(R+20)*Math.sin(a)+3).toFixed(1)+'" text-anchor="middle" font-size="9" class="g-mut">'+h+'h</text>'; });
   var ev = ((window.ST[k]||{}).mamadas||[]).map(function(m){return [m.hora,'#E76F28'];}).concat(((window.ST[k]||{}).fraldas||[]).map(function(f){return [f.hora,'#8D6E63'];}));
   ev.forEach(function(e){ var ms=new Date(e[0]).getTime(); if(isNaN(ms)||ms<t0||ms>=t1) return; var a=(ang(ms)-90)*Math.PI/180; s+='<circle cx="'+(C+(R+11)*Math.cos(a)).toFixed(1)+'" cy="'+(C+(R+11)*Math.sin(a)).toFixed(1)+'" r="2.6" fill="'+e[1]+'"/>'; });
   var an = (ang(Date.now())-90)*Math.PI/180;
-  s += '<line x1="'+C+'" y1="'+C+'" x2="'+(C+(R-10)*Math.cos(an)).toFixed(1)+'" y2="'+(C+(R-10)*Math.sin(an)).toFixed(1)+'" stroke="#222" stroke-width="2" stroke-linecap="round"/><circle cx="'+C+'" cy="'+C+'" r="3" fill="#222"/>';
+  s += '<line x1="'+C+'" y1="'+C+'" x2="'+(C+(R-10)*Math.cos(an)).toFixed(1)+'" y2="'+(C+(R-10)*Math.sin(an)).toFixed(1)+'" style="stroke:var(--txt)" stroke-width="2" stroke-linecap="round"/><circle cx="'+C+'" cy="'+C+'" r="3" class="g-txt"/>';
   var open = getOpenSleep(k);
   s += '<text x="'+C+'" y="'+(C+22)+'" text-anchor="middle" font-size="10" fill="#666">'+(open?'😴 dormindo':'☀️ acordado')+'</text>';
   return s+'</svg>';
 }
 function relogioToque(ev,k){
   var svg = ev.currentTarget, r = svg.getBoundingClientRect();
-  var x = (ev.clientX-r.left)/r.width*180-90, y = (ev.clientY-r.top)/r.height*180-90;
+  var x = (ev.clientX-r.left)/r.width*196-8-90, y = (ev.clientY-r.top)/r.height*184-2-90;
   if (Math.sqrt(x*x+y*y) < 35) return;
   var a = (Math.atan2(y,x)*180/Math.PI+90+360)%360, min = Math.round(a/360*1440/5)*5;
   var d = new Date(); d.setHours(Math.floor(min/60)%24, min%60, 0, 0);
@@ -5199,6 +5249,490 @@ document.addEventListener('DOMContentLoaded', avisoOffline);
 if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 
 </script>
-<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.1-fase2 · 2026.12.13b</div>
+<script>
+// ═══ FASE 3: ações rápidas, sono detalhado, cronômetro, tendências, sons, modo noite ═══
+var EV_TIPOS = ['despertar','solido','temperatura','medicamento'];
+var BB_TIT = {peito:'🤱 Mamada no peito',mamadeira:'🍼 Mamadeira',extracao:'🧴 Extração (bomba)',fralda:'🧷 Fralda',despertar:'⚡ Despertar noturno',solido:'🥣 Sólidos',temperatura:'🌡️ Temperatura',medicamento:'💊 Medicamento'};
+var HUMORES = [['mau','😟 Mau humor'],['neutro','😐 Neutro'],['bom','😄 Bom humor']];
+function campoDe(tipo){ return tipo==='fralda' ? 'fraldas' : (EV_TIPOS.indexOf(tipo)>=0 ? 'eventos' : 'mamadas'); }
+function pad2(n){ return String(n).padStart(2,'0'); }
+function isoLocal(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+function fmtDur(ms){ ms=Math.max(0,Math.floor(ms/1000)); var h=Math.floor(ms/3600), m=Math.floor(ms%3600/60), s=ms%60; return (h?h+':'+pad2(m):m)+':'+pad2(s); }
+function iso2ms(s){ var t = s ? new Date(s).getTime() : NaN; return isNaN(t) ? 0 : t; }
+
+/* ───────── descrição dos registros novos ───────── */
+function descEvento(e){
+  if (e.tipo==='despertar') return '⚡ Despertar noturno'+(e.humor?' · '+({mau:'mau humor',neutro:'neutro',bom:'bom humor'}[e.humor]||''):'');
+  if (e.tipo==='solido') return '🥣 Sólidos'+(e.alimento?' · '+esc(e.alimento):'')+(e.qtd?' · '+e.qtd+'g/ml':'');
+  if (e.tipo==='temperatura') return '🌡️ '+String(e.temp).replace('.',',')+' °C'+(e.temp>=37.8?' · febre?':'');
+  if (e.tipo==='medicamento') return '💊 '+esc(e.nome||'Medicamento')+(e.dose?' · '+esc(e.dose):'');
+  return esc(e.tipo);
+}
+
+/* ───────── modal de registro (estende o da fase 1) ───────── */
+function abrirBebe(k, tipo, id){
+  var campo = campoDe(tipo);
+  var r = id ? ((window.ST[k]||{})[campo]||[]).find(function(x){return x.id===id;}) : null;
+  _bb = { k:k, tipo:tipo, campo:campo, id:id||null,
+    hora: r ? r.hora.slice(0,16) : localISOString(), lado: r?r.lado:null, durMin: r?r.durMin:'', ml: r?r.ml:'',
+    conteudo: r?r.conteudo:'leite materno', ftipo: r?r.tipo:null, cor: r?r.cor:null, obs: r?r.obs||'':'',
+    humor: r?r.humor||null:null, alimento: r?r.alimento||'':'', qtd: r?r.qtd||'':'', temp: r&&r.temp?r.temp:37, nome: r?r.nome||'':'', dose: r?r.dose||'':'' };
+  if (tipo==='fralda') _bb.ftipo = r ? r.tipo : 'xixi';
+  if (tipo==='peito' && !_bb.lado) _bb.lado = 'E';
+  renderBebeModal();
+  $('modal-bebe').classList.add('open');
+}
+function bbAjusta(min){
+  var d = new Date(_bb.hora); if (isNaN(d)) d = new Date();
+  d.setMinutes(d.getMinutes()+min); _bb.hora = isoLocal(d);
+  var i = $('bb-hora'); if (i) i.value = _bb.hora;
+}
+function bbTemp(v){
+  _bb.temp = Number(v); var l = $('bb-temp-v'); if (l) l.textContent = String(_bb.temp.toFixed(1)).replace('.',',')+' °C';
+  var a = $('bb-temp-aviso'); if (a) a.style.display = _bb.temp>=38 ? 'block' : 'none';
+}
+function bbSetHumor(v){ bbSet('humor', _bb.humor===v?null:v); }
+function renderBebeModal(){
+  var t = _bb.tipo, h = '<button class="modal-close" onclick="fecharModal(\'modal-bebe\')">✕</button>';
+  h += '<div class="modal-title">'+BB_TIT[t]+' — '+esc(kidNome(_bb.k))+'</div>';
+  if (t==='peito' && !_bb.id && !((window.ST[_bb.k]||{}).timerAtivo)) {
+    h += '<div style="display:flex;gap:8px;margin-bottom:6px;"><button class="btn btn-sm btn-outline" style="flex:1;" onclick="fecharModal(\'modal-bebe\');bebeIniciarTimer(\''+_bb.k+'\',\'E\')">▶ Cronômetro esq.</button><button class="btn btn-sm btn-outline" style="flex:1;" onclick="fecharModal(\'modal-bebe\');bebeIniciarTimer(\''+_bb.k+'\',\'D\')">▶ Cronômetro dir.</button></div><div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:6px;">ou registre manualmente:</div>';
+  }
+  h += '<label>Horário</label><input type="datetime-local" id="bb-hora" value="'+esc(_bb.hora)+'" onchange="_bb.hora=this.value">'
+    + '<div class="ajuste-min">'+[-5,-1,1,5].map(function(m){return '<button type="button" onclick="bbAjusta('+m+')">'+(m>0?'+':'−')+Math.abs(m)+' min</button>';}).join('')+'</div>';
+  if (t==='peito') {
+    h += '<label>Lado</label>'+pillsHtml([['E','Esquerdo'],['D','Direito'],['A','Ambos']],_bb.lado,'bbSetLado')
+      + '<label>Duração (minutos)</label><input type="number" id="bb-dur" min="0" value="'+esc(_bb.durMin)+'" oninput="_bb.durMin=this.value" placeholder="Ex: 15">';
+  } else if (t==='mamadeira') {
+    h += '<label>Quantidade (ml)</label><input type="number" id="bb-ml" min="0" value="'+esc(_bb.ml)+'" oninput="_bb.ml=this.value" placeholder="Ex: 90">'
+      + '<label>Conteúdo</label>'+pillsHtml([['leite materno','Leite materno'],['fórmula','Fórmula'],['misto','Misto / outro']],_bb.conteudo,'bbSetConteudo');
+  } else if (t==='extracao') {
+    h += '<label>Quantidade (ml)</label><input type="number" id="bb-ml" min="0" value="'+esc(_bb.ml)+'" oninput="_bb.ml=this.value" placeholder="Ex: 60">'
+      + '<label>Lado</label>'+pillsHtml([['E','Esquerdo'],['D','Direito'],['A','Ambos']],_bb.lado,'bbSetLado');
+  } else if (t==='fralda') {
+    h += '<label>O que tinha?</label>'+pillsHtml([['xixi','💧 Xixi'],['coco','💩 Cocô'],['ambos','💧💩 Os dois']],_bb.ftipo,'bbSetFtipo');
+    if (_bb.ftipo!=='xixi') h += '<label>Cor / aspecto do cocô</label>'+pillsHtml(Object.keys(COR_COCO).map(function(c){return [c,COR_COCO[c]];}),_bb.cor,'bbSetCor');
+  } else if (t==='despertar') {
+    h += '<label>Humor ao acordar</label>'+pillsHtml(HUMORES,_bb.humor,'bbSetHumor');
+  } else if (t==='solido') {
+    h += '<label>O que comeu?</label><input type="text" id="bb-alim" value="'+esc(_bb.alimento)+'" oninput="_bb.alimento=this.value" placeholder="Ex: papinha de legumes">'
+      + '<label>Quantidade (g ou ml)</label><input type="number" id="bb-qtd" min="0" value="'+esc(_bb.qtd)+'" oninput="_bb.qtd=this.value" placeholder="Ex: 80">';
+  } else if (t==='temperatura') {
+    h += '<label style="display:flex;justify-content:space-between;">Temperatura <b id="bb-temp-v" style="font-size:15px;">'+String(Number(_bb.temp).toFixed(1)).replace('.',',')+' °C</b></label>'
+      + '<input type="range" min="35" max="41" step="0.1" value="'+_bb.temp+'" oninput="bbTemp(this.value)" style="padding:0;border:none;">'
+      + '<div id="bb-temp-aviso" style="display:'+(_bb.temp>=38?'block':'none')+';background:var(--red-l);color:var(--red);border-radius:10px;padding:10px;font-size:12px;margin-top:8px;">Informação geral: febre em bebê com menos de 3 meses precisa de avaliação médica. Em caso de dúvida, procure atendimento.</div>';
+  } else if (t==='medicamento') {
+    h += '<label>Medicamento</label><input type="text" id="bb-nome" value="'+esc(_bb.nome)+'" oninput="_bb.nome=this.value" placeholder="Nome (conforme a receita)">'
+      + '<label>Dose</label><input type="text" id="bb-dose" value="'+esc(_bb.dose)+'" oninput="_bb.dose=this.value" placeholder="Ex: 2 gotas, 3 ml">';
+  }
+  h += '<label>Observação <span style="font-weight:400">(opcional)</span></label><textarea id="bb-obs" rows="2" oninput="_bb.obs=this.value">'+esc(_bb.obs)+'</textarea>'
+    + '<div style="margin-top:16px;"><button class="btn btn-primary" onclick="salvarBebe()">💾 Salvar</button></div>';
+  $('modal-bebe-box').innerHTML = h;
+}
+function salvarBebe(){
+  var k=_bb.k, o=window.ST[k], t=_bb.tipo; if(!_bb.hora){ showToast('Informe o horário'); return; }
+  var reg;
+  if (t==='fralda') reg = { tipo:_bb.ftipo, cor:_bb.ftipo==='xixi'?null:(_bb.cor||null), hora:_bb.hora, obs:_bb.obs||'' };
+  else if (t==='despertar') reg = { tipo:t, hora:_bb.hora, humor:_bb.humor||null, obs:_bb.obs||'' };
+  else if (t==='solido') reg = { tipo:t, hora:_bb.hora, alimento:(_bb.alimento||'').trim(), qtd:Number(_bb.qtd)||null, obs:_bb.obs||'' };
+  else if (t==='temperatura') reg = { tipo:t, hora:_bb.hora, temp:Math.round(Number(_bb.temp)*10)/10, obs:_bb.obs||'' };
+  else if (t==='medicamento') { if(!(_bb.nome||'').trim()){ showToast('Informe o medicamento'); return; } reg = { tipo:t, hora:_bb.hora, nome:_bb.nome.trim(), dose:(_bb.dose||'').trim(), obs:_bb.obs||'' }; }
+  else reg = { tipo:t, hora:_bb.hora, lado:(t==='mamadeira'?null:_bb.lado), durMin:t==='peito'?(Number(_bb.durMin)||null):null,
+    ml:(t==='peito'?null:(Number(_bb.ml)||null)), conteudo:t==='mamadeira'?_bb.conteudo:null, obs:_bb.obs||'' };
+  o[_bb.campo] = o[_bb.campo] || [];
+  if (_bb.id) { var ex = o[_bb.campo].find(function(x){return x.id===_bb.id;}); if(ex) Object.assign(ex, reg); }
+  else { reg.id = Date.now(); reg.registradoPor = window._userName || null; o[_bb.campo].unshift(reg); }
+  window.saveState().then(function(){ showToast('✓ Salvo!'); fecharModal('modal-bebe'); renderBebe(); renderSheet(); });
+}
+
+/* ───────── cronômetro de mamada (pausa, trocar lado, tempo por lado) ───────── */
+function tNorm(t){
+  if (!t.acum) { t.acum = {E:0,D:0}; if (!t.pausado && !t.ret) t.ret = iso2ms(t.inicio) || Date.now(); }
+  return t;
+}
+function tMs(t){
+  tNorm(t); var r = {E:t.acum.E||0, D:t.acum.D||0};
+  if (t.ret) r[t.lado] += Math.max(0, Date.now()-t.ret);
+  r.total = r.E + r.D; return r;
+}
+function bebeIniciarTimer(k, lado){
+  window.ST[k].timerAtivo = { lado:lado, inicio: localISOString(), ret: Date.now(), acum:{E:0,D:0}, pausado:false };
+  window.saveState().then(function(){ showToast('▶ Mamada iniciada'); renderBebe(); renderTimerBar(); });
+}
+function bebePausarTimer(k){
+  var t = window.ST[k].timerAtivo; if(!t) return; tNorm(t);
+  if (t.ret) { t.acum[t.lado] += Math.max(0, Date.now()-t.ret); t.ret = null; t.pausado = true; }
+  else { t.ret = Date.now(); t.pausado = false; }
+  window.saveState().then(function(){ renderBebe(); renderTimerBar(); });
+}
+function bebeTrocarLado(k){
+  var t = window.ST[k].timerAtivo; if(!t) return; tNorm(t);
+  if (t.ret) { t.acum[t.lado] += Math.max(0, Date.now()-t.ret); t.ret = t.pausado ? null : Date.now(); }
+  t.lado = t.lado==='E' ? 'D' : 'E';
+  window.saveState().then(function(){ renderBebe(); renderTimerBar(); });
+}
+function bebePararTimer(k){
+  var t = window.ST[k].timerAtivo; if(!t) return;
+  var ms = tMs(t), dur = Math.max(1, Math.round(ms.total/60000));
+  var lado = ms.E>0 && ms.D>0 ? 'A' : (ms.D>0 ? 'D' : 'E');
+  window.ST[k].mamadas = window.ST[k].mamadas || [];
+  window.ST[k].mamadas.unshift({ id:Date.now(), tipo:'peito', hora:t.inicio, lado:lado, durMin:dur, durE:Math.round(ms.E/60000), durD:Math.round(ms.D/60000), registradoPor:window._userName||null });
+  window.ST[k].timerAtivo = null;
+  window.saveState().then(function(){ showToast('✓ Mamada de '+dur+'min salva'); renderBebe(); renderTimerBar(); });
+}
+
+/* ───────── aba Bebê (agora com eventos novos e cronômetro completo) ───────── */
+function renderBebe(){
+  var el = $('bebe-conteudo'); if(!el) return;
+  var ids = kidIds().filter(kidBebe);
+  if (!ids.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">🍼</div><p>Nenhuma criança com mamada/fralda ativada.<br>Ative em <b>Família → Crianças</b>.</p></div>'; return; }
+  var h = '<button class="btn btn-sm btn-outline" style="margin-bottom:10px;" onclick="abrirSons()">🎵 Sons para dormir</button>';
+  ids.forEach(function(k){
+    var o = window.ST[k] || {}, c = kidCor(k), d = hoje();
+    var mam = o.mamadas||[], fra = o.fraldas||[], evs = o.eventos||[];
+    var mHoje = mam.filter(function(m){return (m.hora||'').slice(0,10)===d;});
+    var fHoje = fra.filter(function(f){return (f.hora||'').slice(0,10)===d;});
+    var ml = mHoje.reduce(function(s,m){return s+(Number(m.ml)||0);},0);
+    var xixi = fHoje.filter(function(f){return f.tipo!=='coco';}).length, coco = fHoje.filter(function(f){return f.tipo!=='xixi';}).length;
+    var um = ultimo(mam), uf = ultimo(fra), open = getOpenSleep(k), t = o.timerAtivo;
+    var sonoTxt = '—';
+    if (open) { var ci = open.registro.ciclos ? open.registro.ciclos[open.cicloIdx] : open.registro; sonoTxt = '😴 dormindo '+tempoHa(ci.dormiu).replace('há ',''); }
+    else { var ua = ultimoAcordar(k); sonoTxt = ua ? '☀️ acordado '+tempoHa(new Date(ua).toISOString()).replace('há ','') : '—'; }
+    h += '<div class="card" style="border-top:4px solid '+c+';"><div class="badge badge-'+k+'" style="margin-bottom:10px;">'+esc(kidTag(k))+' · '+calcIdade(kidInfo(k).nascimento)+'</div>'
+      + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">'
+      + '<div class="stat-comp" style="padding:10px;"><div class="stat-d">Última mamada</div><div style="font-size:15px;font-weight:700;color:'+c+';">'+tempoHa(um&&um.hora)+'</div><div class="stat-d">'+(um?fmtHM(um.hora):'')+'</div></div>'
+      + '<div class="stat-comp" style="padding:10px;"><div class="stat-d">Última fralda</div><div style="font-size:15px;font-weight:700;color:'+c+';">'+tempoHa(uf&&uf.hora)+'</div><div class="stat-d">'+(uf?fmtHM(uf.hora):'')+'</div></div>'
+      + '<div class="stat-comp" style="padding:10px;"><div class="stat-d">Sono</div><div style="font-size:13px;font-weight:700;color:'+c+';">'+esc(sonoTxt)+'</div></div></div>';
+    if (t) {
+      var ms = tMs(t);
+      h += '<div style="background:var(--yellow-l);border-radius:12px;padding:12px;margin-bottom:10px;"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div><b>🤱 '+(t.pausado?'Pausado':'Mamando')+' — lado '+(t.lado==='E'?'esquerdo':'direito')+'</b><div style="font-size:12px;color:var(--muted);">E '+fmtDur(ms.E)+' · D '+fmtDur(ms.D)+' · total '+fmtDur(ms.total)+'</div></div></div>'
+        + '<div style="display:flex;gap:6px;margin-top:10px;"><button class="btn btn-sm btn-outline" style="flex:1;" onclick="bebePausarTimer(\''+k+'\')">'+(t.pausado?'▶ Retomar':'⏸ Pausar')+'</button><button class="btn btn-sm btn-outline" style="flex:1;" onclick="bebeTrocarLado(\''+k+'\')">⇄ Trocar lado</button><button class="btn btn-sm btn-primary" style="flex:1;" onclick="bebePararTimer(\''+k+'\')">⏹ Salvar</button></div></div>';
+    } else {
+      h += '<div style="display:flex;gap:8px;margin-bottom:8px;"><button class="btn btn-sm btn-outline" style="flex:1;" onclick="bebeIniciarTimer(\''+k+'\',\'E\')">▶ Peito esq.</button><button class="btn btn-sm btn-outline" style="flex:1;" onclick="bebeIniciarTimer(\''+k+'\',\'D\')">▶ Peito dir.</button></div>';
+    }
+    h += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">'
+      + '<button class="btn btn-sm btn-primary" style="background:'+c+';" onclick="abrirBebe(\''+k+'\',\'peito\')">🤱 Peito</button>'
+      + '<button class="btn btn-sm btn-primary" style="background:'+c+';" onclick="abrirBebe(\''+k+'\',\'mamadeira\')">🍼 Mamadeira</button>'
+      + '<button class="btn btn-sm btn-primary" style="background:'+c+';" onclick="abrirBebe(\''+k+'\',\'fralda\')">🧷 Fralda</button></div>'
+      + '<div style="font-size:12px;margin-top:8px;text-align:right;color:var(--muted);">mais: use o botão <b>＋</b></div>'
+      + '<div style="font-size:12px;color:var(--muted);margin:12px 0 4px;">Hoje: <b>'+mHoje.length+'</b> mamada(s)'+(ml?' · '+ml+'ml':'')+' · <b>'+xixi+'</b> xixi · <b>'+coco+'</b> cocô</div>';
+    var ev = mam.map(function(m){return {t:'m',r:m};}).concat(fra.map(function(f){return {t:'f',r:f};})).concat(evs.map(function(e){return {t:'e',r:e};}))
+      .sort(function(a,b){return (b.r.hora||'').localeCompare(a.r.hora||'');}).slice(0,15);
+    h += ev.length ? ev.map(function(e){
+      var r=e.r, tipoId = e.t==='m'?'mamadas':e.t==='f'?'fraldas':'eventos';
+      var desc = e.t==='m' ? descMamada(r) : e.t==='f' ? descFralda(r) : descEvento(r);
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);"><div><div style="font-size:13px;font-weight:600;">'+desc+'</div>'
+        + '<div style="font-size:11px;color:var(--muted);">'+fmtDT(r.hora)+(r.registradoPor?' · 📱 '+esc(r.registradoPor):'')+(r.obs?' · '+esc(r.obs):'')+'</div></div>'
+        + '<div style="display:flex;gap:2px;"><button class="btn-edit" onclick="abrirBebe(\''+k+'\',\''+(e.t==='f'?'fralda':r.tipo)+'\','+r.id+')">✏️</button><button class="btn-del" onclick="bebeApagar(\''+k+'\',\''+tipoId+'\','+r.id+')">🗑</button></div></div>';
+    }).join('') : '<div class="empty" style="padding:12px 0;"><p>Nenhum registro ainda.</p></div>';
+    h += '</div>';
+  });
+  el.innerHTML = h;
+}
+
+/* ───────── sono detalhado ───────── */
+var _sd = {};
+var COMO = [['cama','🛏️ Na cama'],['peito','🤱 Amamentação'],['colo','🫶 No colo'],['lado','👪 Ao meu lado'],['mamadeira','🍼 Mamadeira'],['carrinho','🛒 Carrinho de bebê'],['carro','🚗 Carro'],['balanco','🪑 Balanço']];
+function sdSet(c,v){ _sd[c] = _sd[c]===v ? null : v; renderSonoDet(); }
+function renderSonoDet(){
+  var el = $('sono-det'); if(!el) return;
+  var h = '';
+  if (window._sonoTipo==='dormiu') {
+    h = '<label>Como adormeceu <span style="font-weight:400">(opcional)</span></label>'+pillsHtml(COMO,_sd.como,'sdComo')
+      + '<label>Início</label>'+pillsHtml([['demorou','⏰ Levou tempo para dormir'],['chateado','😣 Chateadinho(a)']],_sd.inicio,'sdInicio');
+  } else {
+    h = '<label>Como terminou <span style="font-weight:400">(opcional)</span></label>'+pillsHtml([['acordado','🔔 Fui acordar'],['natural','🌅 Acordou naturalmente']],_sd.fim,'sdFim')
+      + '<label>Humor ao acordar</label>'+pillsHtml(HUMORES,_sd.humor,'sdHumor');
+  }
+  el.innerHTML = h;
+}
+function sdComo(v){ sdSet('como',v); } function sdInicio(v){ sdSet('inicio',v); } function sdFim(v){ sdSet('fim',v); } function sdHumor(v){ sdSet('humor',v); }
+(function(){
+  var a = $('sono-modal-aviso');
+  if (a && !$('sono-det')) a.insertAdjacentHTML('beforebegin','<div id="sono-det"></div>');
+  var abrirOrig = abrirModalSono;
+  abrirModalSono = function(tipo){ abrirOrig(tipo); _sd = {}; renderSonoDet(); };
+  var confOrig = confirmarSono;
+  confirmarSono = function(){
+    var tipo = window._sonoTipo, kid = window._sonoChild, hora = ($('inp-sono-hora')||{}).value, sd = _sd; _sd = {};
+    confOrig();
+    if (!kid || !hora || !window.ST[kid]) return;
+    var tem = sd.como||sd.inicio||sd.fim||sd.humor; if (!tem) return;
+    var achou = false;
+    (window.ST[kid].sono||[]).forEach(function(r){ (r.ciclos||[]).forEach(function(c){
+      if (tipo==='dormiu' && c.dormiu===hora) { if(sd.como) c.como=sd.como; if(sd.inicio) c.inicio=sd.inicio; achou=true; }
+      if (tipo==='acordou' && c.acordou===hora) { if(sd.fim) c.fim=sd.fim; if(sd.humor) c.humor=sd.humor; achou=true; }
+    }); });
+    if (achou) window.saveState();
+  };
+})();
+
+/* ───────── folha de ações rápidas (+) ───────── */
+var _qk = null;
+function ultimoDe(arr, f){ var m=0; (arr||[]).forEach(function(r){ var t=iso2ms(r[f||'hora']); if(t>m && t<=Date.now()+60000) m=t; }); return m; }
+function haMs(ms){ return ms ? tempoHa(new Date(ms).toISOString()) : ''; }
+function ultimoDormiu(k){ var m=0; ((window.ST[k]||{}).sono||[]).forEach(function(r){ getNorma(r).ciclos.forEach(function(c){ var t=iso2ms(c.dormiu); if(t>m&&t<=Date.now()+60000) m=t; }); }); return m; }
+function abrirSheet(){
+  var ids = kidIds(); if(!ids.length) return;
+  if (!_qk || ids.indexOf(_qk)<0) _qk = ids.filter(kidBebe)[0] || ids[0];
+  $('sheet-bg').classList.add('open'); renderSheet();
+}
+function fecharSheet(){ $('sheet-bg').classList.remove('open'); }
+function qKid(k){ _qk = k; renderSheet(); }
+function qAcao(id){
+  var k = _qk; fecharSheet();
+  if (id==='sono') { abrirModalSono(getOpenSleep(k)?'acordou':'dormiu'); selectSonoChild(k); }
+  else if (id==='sons') abrirSons();
+  else abrirBebe(k, id);
+}
+function renderSheet(){
+  var el = $('sheet'); if(!el || !$('sheet-bg').classList.contains('open')) return;
+  var k = _qk, o = window.ST[k]||{}, ids = kidIds(), open = getOpenSleep(k);
+  var ev = function(tipo){ return ultimoDe((o.eventos||[]).filter(function(e){return e.tipo===tipo;})); };
+  var mam = function(tipo){ return ultimoDe((o.mamadas||[]).filter(function(e){return e.tipo===tipo;})); };
+  var acoes = [
+    ['sono', open?'☀️':'🌙', open?'Acordar':'Dormir', open ? 'dormindo' : haMs(ultimoAcordar(k))? 'acordou '+haMs(ultimoAcordar(k)) : ''],
+    ['despertar','⚡','Despertar noturno',haMs(ev('despertar'))],
+    ['mamadeira','🍼','Mamadeira',haMs(mam('mamadeira'))],
+    ['peito','🤱','Amamentação',haMs(mam('peito'))],
+    ['extracao','🧴','Extração',haMs(mam('extracao'))],
+    ['solido','🥣','Sólidos',haMs(ev('solido'))],
+    ['fralda','🧷','Fralda',haMs(ultimoDe(o.fraldas))],
+    ['temperatura','🌡️','Temperatura',haMs(ev('temperatura'))],
+    ['medicamento','💊','Medicamento',haMs(ev('medicamento'))],
+    ['sons','🎵','Sons para dormir',_som.tipo?'tocando':'']
+  ];
+  var h = '<div class="sheet-grab"></div>';
+  if (ids.length>1) h += '<div class="sheet-kids">'+ids.map(function(i){ return '<button class="tela-pill'+(i===k?' on':'')+'" style="'+(i===k?'background:'+kidCor(i)+';border-color:'+kidCor(i)+';color:#fff;':'')+'" onclick="qKid(\''+i+'\')">'+esc(kidNome(i))+'</button>'; }).join('')+'</div>';
+  else h += '<div class="sheet-kids"><b>'+esc(kidNome(k))+'</b></div>';
+  h += '<div class="sheet-grid">'+acoes.map(function(a){
+    return '<button class="sheet-item" onclick="qAcao(\''+a[0]+'\')"><span class="sheet-ico">'+a[1]+'</span><span class="sheet-lb">'+a[2]+'</span><span class="sheet-ha">'+(a[3]||'&nbsp;')+'</span></button>';
+  }).join('')+'</div>';
+  el.innerHTML = h;
+}
+
+/* ───────── barra de cronômetros fixa ───────── */
+var _tbHtml = '';
+function tbTempo(kind,k){
+  var o = window.ST[k]||{};
+  if (kind==='sono'){ var op=getOpenSleep(k); if(!op) return ''; var ci=op.registro.ciclos?op.registro.ciclos[op.cicloIdx]:op.registro; return fmtDur(Date.now()-iso2ms(ci.dormiu)); }
+  if (kind==='nurs'){ var t=o.timerAtivo; return t ? fmtDur(tMs(t).total) : ''; }
+  if (kind==='som'){ return _som.fim ? fmtDur(_som.fim-Date.now()) : '∞'; }
+  return '';
+}
+function renderTimerBar(){
+  var el = $('timer-bar'); if(!el) return; var h = '';
+  kidIds().forEach(function(k){
+    var c = kidCor(k), o = window.ST[k]||{};
+    if (getOpenSleep(k)) h += '<div class="tb-row" style="border-left-color:'+c+';"><span class="tb-ico">😴</span><div class="tb-info"><b>'+esc(kidNome(k))+' dormindo</b><span class="tb-t" data-kind="sono" data-k="'+k+'"></span></div><button class="tb-btn" onclick="sonoUmToque(\''+k+'\')">☀️ Acordou</button></div>';
+    var t = o.timerAtivo;
+    if (t) h += '<div class="tb-row" style="border-left-color:'+c+';"><span class="tb-ico">🤱</span><div class="tb-info"><b>'+esc(kidNome(k))+' · lado '+(t.lado==='E'?'esq.':'dir.')+(t.pausado?' (pausado)':'')+'</b><span class="tb-t" data-kind="nurs" data-k="'+k+'"></span></div>'
+      + '<button class="tb-btn" onclick="bebePausarTimer(\''+k+'\')">'+(t.pausado?'▶':'⏸')+'</button><button class="tb-btn" onclick="bebeTrocarLado(\''+k+'\')">⇄</button><button class="tb-btn tb-stop" onclick="bebePararTimer(\''+k+'\')">⏹</button></div>';
+  });
+  if (_som.tipo) h += '<div class="tb-row" style="border-left-color:#6B3FA0;"><span class="tb-ico">🎵</span><div class="tb-info"><b>'+esc(_som.nome)+'</b><span class="tb-t" data-kind="som" data-k=""></span></div><button class="tb-btn tb-stop" onclick="pararSom()">⏹</button></div>';
+  if (h !== _tbHtml) { el.innerHTML = h; _tbHtml = h; }
+  el.style.display = h ? 'block' : 'none';
+  document.body.classList.toggle('tem-timer', !!h);
+  tbTick();
+}
+function tbTick(){
+  document.querySelectorAll('#timer-bar .tb-t').forEach(function(s){ s.textContent = tbTempo(s.dataset.kind, s.dataset.k); });
+  var f = $('fab'); if (f) f.style.display = (window.FAM && (document.getElementById('appScreen')||{}).offsetParent) ? 'flex' : 'none';
+}
+setInterval(function(){ if(window.FAM){ safe(tbTick); } }, 1000);
+setInterval(function(){ if(window.FAM){ safe(renderTimerBar); var s=$('sec-bebe'); if(s&&s.classList.contains('on')&&!document.querySelector('.modal-bg.open')) safe(renderBebe); } }, 5000);
+
+/* ───────── sons para dormir (gerados no aparelho, funcionam offline) ───────── */
+var SONS = [
+  ['marrom','🌊','Ruído marrom','Grave e profundo, como ondas'],
+  ['rosa','🌸','Ruído rosa','Suave e equilibrado'],
+  ['branco','⚪','Ruído branco','Chiado constante'],
+  ['azul','💎','Ruído azul','Agudo e constante'],
+  ['chuva','🌧️','Chuva','Chuva contínua'],
+  ['ondas','🏖️','Ondas','Vai e vem do mar'],
+  ['vento','🌀','Ventilador','Zumbido de ventilador'],
+  ['aspirador','🧹','Aspirador','Zumbido forte e contínuo']
+];
+var _som = {tipo:null,nome:'',fim:null}, _aud = null, _somUrl = {}, _somVol = 0.6, _somMin = 30;
+function gerarSom(tipo){
+  var SR = 22050, L = SR*8, N = Math.floor(SR*0.4), x = new Float32Array(L+N), i, w, prev = 0;
+  var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0, last=0, lp=0, hp=0, xp=0, lp2=0;
+  var rosa = function(){ b0=0.99886*b0+w*0.0555179; b1=0.99332*b1+w*0.0750759; b2=0.96900*b2+w*0.1538520; b3=0.86650*b3+w*0.3104856; b4=0.55000*b4+w*0.5329522; b5=-0.7616*b5-w*0.0168980; var r=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11; b6=w*0.115926; return r; };
+  for (i=0;i<L+N;i++){
+    w = Math.random()*2-1; var v;
+    if (tipo==='branco') v = w*0.6;
+    else if (tipo==='rosa') v = rosa();
+    else if (tipo==='marrom') { last=(last+0.02*w)/1.02; v = last*3.5; }
+    else if (tipo==='azul') { v = (w-prev)*0.4; prev = w; }
+    else if (tipo==='chuva') { var p=rosa(); hp = 0.8*(hp+p-xp); xp = p; v = hp*1.6; }
+    else if (tipo==='ondas') { last=(last+0.02*w)/1.02; v = last*3.5*(0.55+0.45*Math.sin(2*Math.PI*i/(L/2))); }
+    else if (tipo==='vento') { var p2=rosa(); lp += 0.25*(p2-lp); v = lp*1.6*(1+0.05*Math.sin(2*Math.PI*24*i/L)); }
+    else { lp += 0.35*(w-lp); hp = 0.97*(hp+lp-xp); xp = lp; v = hp*1.1; }
+    x[i] = v;
+  }
+  var y = new Float32Array(L), pk = 0;
+  for (i=0;i<L;i++){ var v2 = x[i]; if (i<N){ var th = Math.PI/2*i/N; v2 = x[i]*Math.sin(th)+x[L+i]*Math.cos(th); } y[i]=v2; if (Math.abs(v2)>pk) pk=Math.abs(v2); }
+  var g = pk>0 ? 0.8/pk : 1, buf = new ArrayBuffer(44+L*2), dv = new DataView(buf);
+  var ws = function(o,s){ for (var j=0;j<s.length;j++) dv.setUint8(o+j,s.charCodeAt(j)); };
+  ws(0,'RIFF'); dv.setUint32(4,36+L*2,true); ws(8,'WAVEfmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,SR,true); dv.setUint32(28,SR*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); ws(36,'data'); dv.setUint32(40,L*2,true);
+  for (i=0;i<L;i++) dv.setInt16(44+i*2, Math.max(-1,Math.min(1,y[i]*g))*32767, true);
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+function tocarSom(tipo){
+  var s = SONS.find(function(x){return x[0]===tipo;}); if(!s) return;
+  if (_som.tipo===tipo) { pararSom(); return; }
+  pararSom(true);
+  try {
+    if (!_somUrl[tipo]) _somUrl[tipo] = gerarSom(tipo);
+    _aud = new Audio(_somUrl[tipo]); _aud.loop = true; _aud.volume = _somVol;
+    var p = _aud.play(); if (p && p.catch) p.catch(function(){ showToast('Toque de novo para liberar o som'); });
+  } catch(e){ showToast('Não foi possível tocar o som'); return; }
+  _som = { tipo:tipo, nome:s[2], fim: _somMin>0 ? Date.now()+_somMin*60000 : null };
+  try { if (navigator.mediaSession) { navigator.mediaSession.metadata = new MediaMetadata({title:s[2],artist:'Rotina Kids'}); navigator.mediaSession.setActionHandler('pause', pararSom); navigator.mediaSession.setActionHandler('stop', pararSom); } } catch(e){}
+  renderSons(); renderTimerBar();
+}
+function pararSom(silencioso){
+  if (_aud) { try{ _aud.pause(); }catch(e){} _aud = null; }
+  _som = {tipo:null,nome:'',fim:null};
+  if (silencioso!==true) { renderSons(); renderTimerBar(); }
+}
+function somVol(v){ _somVol = Number(v)/100; if (_aud) _aud.volume = _somVol; }
+function somMin(m){ _somMin = m; if (_som.tipo) _som.fim = m>0 ? Date.now()+m*60000 : null; renderSons(); }
+setInterval(function(){
+  if (!_som.tipo || !_som.fim) return;
+  var r = _som.fim - Date.now();
+  if (r <= 0) { pararSom(); showToast('🎵 Som encerrado pelo timer'); }
+  else if (r < 10000 && _aud) _aud.volume = _somVol * (r/10000);
+}, 1000);
+function abrirSons(){ renderSons(); $('modal-sons').classList.add('open'); }
+function renderSons(){
+  var el = $('modal-sons-box'); if(!el) return;
+  var h = '<button class="modal-close" onclick="fecharModal(\'modal-sons\')">✕</button><div class="modal-title">🎵 Sons para dormir</div>'
+    + '<div class="sons-grid">'+SONS.map(function(s){ return '<button class="som-card'+(_som.tipo===s[0]?' on':'')+'" onclick="tocarSom(\''+s[0]+'\')"><span class="som-ico">'+s[1]+'</span><b>'+s[2]+'</b><span>'+s[3]+'</span></button>'; }).join('')+'</div>'
+    + '<label>Desligar em</label><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">'+[[15,'15 min'],[30,'30 min'],[60,'1 h'],[0,'Contínuo']].map(function(m){ return '<button class="tela-pill'+(_somMin===m[0]?' on':'')+'" onclick="somMin('+m[0]+')">'+m[1]+'</button>'; }).join('')+'</div>'
+    + '<label>Volume</label><input type="range" min="5" max="100" value="'+Math.round(_somVol*100)+'" oninput="somVol(this.value)" style="padding:0;border:none;">'
+    + (_som.tipo ? '<div style="margin-top:14px;"><button class="btn btn-primary" onclick="pararSom()">⏹ Parar</button></div>' : '')
+    + '<div style="font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5;">Os sons são gerados no próprio aparelho e funcionam sem internet. Em alguns celulares o som para quando a tela bloqueia: se isso acontecer, deixe a tela ligada.</div>';
+  el.innerHTML = h;
+}
+
+/* ───────── tendências ───────── */
+var _tdK = null, _tdN = 7, SEMANA = ['dom','seg','ter','qua','qui','sex','sáb'];
+function tdSet(k){ _tdK = k; renderTend(); }
+function tdN(n){ _tdN = n; renderTend(); }
+function fmtHDec(h){ if (h==null||isNaN(h)) return '—'; var m = Math.round(h*60); return Math.floor(m/60)+'h'+pad2(m%60); }
+function fmtMinHM(min){ if (min==null||isNaN(min)) return '—'; min = Math.round(min); return pad2(Math.floor(min/60)%24)+':'+pad2(min%60); }
+function fmtMin(min){ if (min==null||isNaN(min)) return '—'; min=Math.round(min); return min>=60 ? Math.floor(min/60)+'h'+pad2(min%60) : min+'min'; }
+function mediaArr(a){ var v=a.filter(function(x){return x!=null&&!isNaN(x);}); return v.length ? v.reduce(function(s,x){return s+x;},0)/v.length : null; }
+function dadosDia(k, n){
+  var o = window.ST[k]||{}, hoje0 = new Date(); hoje0.setHours(0,0,0,0);
+  var ciclos = []; (o.sono||[]).forEach(function(r){ getNorma(r).ciclos.forEach(function(c){ var a=iso2ms(c.dormiu), b=c.acordou?iso2ms(c.acordou):(c.dormiu?Date.now():0); if(a&&b>a) ciclos.push({a:a,b:b,c:c}); }); });
+  ciclos.sort(function(x,y){return x.a-y.a;});
+  var dias = [];
+  for (var i=n-1;i>=0;i--){
+    var d = new Date(hoje0); d.setDate(d.getDate()-i); var t0 = d.getTime(), t1 = t0+86400000, H = 3600000;
+    var ov = function(a,b,x,y){ return Math.max(0, Math.min(b,y)-Math.max(a,x)); };
+    var tot=0, dia=0, naps=[];
+    ciclos.forEach(function(c){ tot += ov(c.a,c.b,t0,t1); dia += ov(c.a,c.b,t0+7*H,t0+19*H); if (c.a>=t0+7*H && c.a<t0+19*H && c.c.acordou) naps.push((c.b-c.a)/60000); });
+    var ac = ciclos.filter(function(c){ return c.c.acordou && c.b>=t0+4*H && c.b<t0+12*H; })[0];
+    var ad = ciclos.filter(function(c){ return c.a>=t0+17*H && c.a<t0+27*H; })[0];
+    var jan = [];
+    for (var j=0;j<ciclos.length-1;j++){ var e=ciclos[j]; if(!e.c.acordou) continue; var nx=ciclos[j+1]; if (e.b>=t0+4*H && e.b<t0+22*H && nx.a>e.b && nx.a-e.b<8*H) jan.push((nx.a-e.b)/60000); }
+    var inDay = function(r){ var t=iso2ms(r.hora); return t>=t0&&t<t1; };
+    var mm = (o.mamadas||[]).filter(inDay), fr = (o.fraldas||[]).filter(inDay);
+    dias.push({ label:SEMANA[d.getDay()]+(n>9?'':'\n'+pad2(d.getDate())+'/'+pad2(d.getMonth()+1)), curto: pad2(d.getDate()), total:(tot>0?tot/H:null), dia:dia/H, noite:(tot-dia)/H, naps:naps, napMed:naps.length?mediaArr(naps):null,
+      acordou: ac ? (ac.b-t0)/60000 : null, adormeceu: ad ? (ad.a-t0)/60000 : null, jan:jan,
+      mam: mm.length, ml: mm.reduce(function(s,m){return s+(Number(m.ml)||0);},0), fra: fr.length });
+  }
+  return dias;
+}
+function svgLinha(vals, labels, cor, fmt, minZero){
+  var W=320,H=150,pl=24,pr=24,pt=18,pb=26, v=vals.filter(function(x){return x!=null;});
+  if (v.length<1) return '<div class="empty" style="padding:14px 0;"><p>Sem dados no período.</p></div>';
+  var mn=Math.min.apply(null,v), mx=Math.max.apply(null,v); if (mx===mn){ mx+=1; mn-=1; }
+  var pad=(mx-mn)*0.15; mn = minZero ? Math.max(0,mn-pad) : mn-pad; mx+=pad;
+  var X=function(i){return pl+(W-pl-pr)*(vals.length===1?0.5:i/(vals.length-1));}, Y=function(x){return pt+(H-pt-pb)*(1-(x-mn)/(mx-mn));};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;">';
+  for (var g=0;g<3;g++){ var gy=pt+(H-pt-pb)*g/2; s+='<line x1="'+pl+'" y1="'+gy+'" x2="'+(W-pr)+'" y2="'+gy+'" class="g-grid" stroke-width="1"/>'; }
+  var av = mediaArr(vals); if (av!=null) s+='<line x1="'+pl+'" y1="'+Y(av).toFixed(1)+'" x2="'+(W-pr)+'" y2="'+Y(av).toFixed(1)+'" stroke="'+cor+'" stroke-width="1" stroke-dasharray="4 3" opacity=".55"/>';
+  var seg=[]; vals.forEach(function(x,i){ if(x==null){ if(seg.length) seg.push(null); } else seg.push([X(i),Y(x)]); });
+  var path='', cur=[]; seg.concat([null]).forEach(function(p){ if(p) cur.push(p); else { if(cur.length>1){ path+='<path d="M'+cur.map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L')+'" fill="none" stroke="'+cor+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'; path+='<path d="M'+cur[0][0].toFixed(1)+' '+(H-pb)+' L'+cur.map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L')+' L'+cur[cur.length-1][0].toFixed(1)+' '+(H-pb)+'Z" fill="'+cor+'" opacity=".12"/>'; } cur=[]; } });
+  s+=path;
+  vals.forEach(function(x,i){ if(x==null) return; s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x).toFixed(1)+'" r="3" fill="'+cor+'"/>'; if (vals.length<=10) s+='<text x="'+X(i).toFixed(1)+'" y="'+(Y(x)-7).toFixed(1)+'" text-anchor="middle" font-size="9" class="g-txt">'+fmt(x)+'</text>'; });
+  labels.forEach(function(l,i){ if (vals.length>14 && i%Math.ceil(vals.length/7)) return; s+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9" class="g-mut">'+l.split('\n')[0]+'</text>'; });
+  return s+'</svg>'+(av!=null?'<div class="td-media">Média: <b style="color:'+cor+'">'+fmt(av)+'</b></div>':'');
+}
+function svgBarras(vals, labels, cor, fmt){
+  var W=320,H=140,pl=8,pr=8,pt=16,pb=24, v=vals.filter(function(x){return x!=null;});
+  if (!v.length || Math.max.apply(null,v)===0) return '<div class="empty" style="padding:14px 0;"><p>Sem dados no período.</p></div>';
+  var mx=Math.max.apply(null,v)*1.1, bw=(W-pl-pr)/vals.length, s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;"><line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" class="g-grid"/>';
+  vals.forEach(function(x,i){ if(x==null) return; var hh=(H-pt-pb)*x/mx, bx=pl+i*bw+bw*0.18, ww=bw*0.64; s+='<rect x="'+bx.toFixed(1)+'" y="'+(H-pb-hh).toFixed(1)+'" width="'+ww.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="3" fill="'+cor+'"/>'; if (vals.length<=10) s+='<text x="'+(bx+ww/2).toFixed(1)+'" y="'+(H-pb-hh-4).toFixed(1)+'" text-anchor="middle" font-size="9" class="g-txt">'+fmt(x)+'</text>'; });
+  labels.forEach(function(l,i){ if (vals.length>14 && i%Math.ceil(vals.length/7)) return; s+='<text x="'+(pl+i*bw+bw/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9" class="g-mut">'+l.split('\n')[0]+'</text>'; });
+  var av = mediaArr(vals.filter(function(x){return x>0;}));
+  return s+'</svg>'+(av!=null?'<div class="td-media">Média: <b style="color:'+cor+'">'+fmt(av)+'</b></div>':'');
+}
+function svgRosca(a, b, cor){
+  var t=a+b; if(!t) return '<div class="empty" style="padding:14px 0;"><p>Sem dados no período.</p></div>';
+  var r=46, C=2*Math.PI*r, pa=a/t;
+  return '<div style="display:flex;align-items:center;gap:16px;"><svg viewBox="0 0 120 120" style="width:120px;flex:0 0 120px;"><circle cx="60" cy="60" r="'+r+'" fill="none" class="g-grid" stroke-width="16"/><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="'+cor+'" stroke-width="16" stroke-dasharray="'+(C*pa).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="14" font-weight="800" class="g-txt">'+Math.round(pa*100)+'%</text><text x="60" y="73" text-anchor="middle" font-size="8" class="g-mut">de dia</text></svg>'
+    + '<div style="font-size:13px;line-height:1.8;"><span style="color:'+cor+';">●</span> Dia (7h–19h): <b>'+fmtHDec(a)+'</b>/dia<br><span style="color:var(--muted);">●</span> Noite: <b>'+fmtHDec(b)+'</b>/dia</div></div>';
+}
+function renderTend(){
+  var el = $('tend-conteudo'); if(!el) return;
+  var ids = kidIds(); if(!ids.length){ el.innerHTML=''; return; }
+  if (!_tdK || ids.indexOf(_tdK)<0) _tdK = ids.filter(kidBebe)[0] || ids[0];
+  var k = _tdK, c = kidCor(k), n = _tdN, D = dadosDia(k, n), lb = D.map(function(d){return d.label;});
+  var h = '';
+  if (ids.length>1) h += '<div class="sheet-kids" style="padding:0 0 10px;">'+ids.map(function(i){ return '<button class="tela-pill'+(i===k?' on':'')+'" style="'+(i===k?'background:'+kidCor(i)+';border-color:'+kidCor(i)+';color:#fff;':'')+'" onclick="tdSet(\''+i+'\')">'+esc(kidNome(i))+'</button>'; }).join('')+'</div>';
+  h += '<div style="display:flex;gap:6px;margin-bottom:12px;">'+[[7,'7 dias'],[14,'14 dias'],[30,'30 dias']].map(function(p){ return '<button class="tela-pill'+(n===p[0]?' on':'')+'" onclick="tdN('+p[0]+')">'+p[1]+'</button>'; }).join('')+'</div>';
+  var tots = D.map(function(d){return d.total;}), napsN = D.map(function(d){return d.naps.length;}), todasJan = [].concat.apply([], D.map(function(d){return d.jan;}));
+  var diaM = mediaArr(D.filter(function(d){return d.total!=null;}).map(function(d){return d.dia;})), noiM = mediaArr(D.filter(function(d){return d.total!=null;}).map(function(d){return d.noite;}));
+  h += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;">'
+    + '<div class="stat-comp"><div class="stat-d">Sono médio/dia</div><div class="td-big" style="color:'+c+'">'+fmtHDec(mediaArr(tots))+'</div></div>'
+    + '<div class="stat-comp"><div class="stat-d">Sonecas/dia</div><div class="td-big" style="color:'+c+'">'+(mediaArr(napsN.filter(function(_,i){return D[i].total!=null;}))==null?'—':(Math.round(mediaArr(napsN.filter(function(_,i){return D[i].total!=null;}))*10)/10).toString().replace('.',','))+'</div></div>'
+    + '<div class="stat-comp"><div class="stat-d">Janela de despertar média</div><div class="td-big" style="color:'+c+'">'+fmtMin(mediaArr(todasJan))+'</div></div>'
+    + '<div class="stat-comp"><div class="stat-d">Soneca média</div><div class="td-big" style="color:'+c+'">'+fmtMin(mediaArr(D.map(function(d){return d.napMed;})))+'</div></div></div>';
+  h += '<div class="card"><div class="sec-label" style="margin-top:0">Sono total por dia</div>'+svgLinha(tots, lb, c, fmtHDec, true)+'</div>';
+  h += '<div class="card"><div class="sec-label" style="margin-top:0">Dia × noite</div>'+svgRosca(diaM||0, noiM||0, c)+'</div>';
+  h += '<div class="card"><div class="sec-label" style="margin-top:0">Duração média das sonecas</div>'+svgBarras(D.map(function(d){return d.napMed;}), lb, c, fmtMin)+'<div class="td-media">Sonecas por dia: '+napsN.join(' · ')+'</div></div>';
+  var maxJ = 0; D.forEach(function(d){ if(d.jan.length>maxJ) maxJ=d.jan.length; }); maxJ = Math.min(maxJ,8);
+  var jv = [], jl = []; for (var q=0;q<maxJ;q++){ jv.push(mediaArr(D.map(function(d){return d.jan[q];}))); jl.push((q+1)+'ª'); }
+  h += '<div class="card"><div class="sec-label" style="margin-top:0">Janelas de despertar (média por ordem no dia)</div>'+(maxJ?svgBarras(jv, jl, c, fmtMin):'<div class="empty" style="padding:14px 0;"><p>Registre acordou e dormiu para ver as janelas.</p></div>')+'</div>';
+  h += '<div class="card"><div class="sec-label" style="margin-top:0">Hora que acordou</div>'+svgLinha(D.map(function(d){return d.acordou;}), lb, c, fmtMinHM)+'</div>';
+  h += '<div class="card"><div class="sec-label" style="margin-top:0">Hora que adormeceu (noite)</div>'+svgLinha(D.map(function(d){return d.adormeceu;}), lb, c, fmtMinHM)+'</div>';
+  if (kidBebe(k)) {
+    h += '<div class="card"><div class="sec-label" style="margin-top:0">Mamadas por dia</div>'+svgBarras(D.map(function(d){return d.mam;}), lb, '#E76F28', function(x){return String(Math.round(x));})+(D.some(function(d){return d.ml;})?'<div class="td-media">ml (mamadeira/extração): '+D.map(function(d){return d.ml;}).join(' · ')+'</div>':'')+'</div>';
+    h += '<div class="card"><div class="sec-label" style="margin-top:0">Fraldas por dia</div>'+svgBarras(D.map(function(d){return d.fra;}), lb, '#8D6E63', function(x){return String(Math.round(x));})+'</div>';
+  }
+  var cont = {}; ((window.ST[k]||{}).sono||[]).forEach(function(r){ (r.ciclos||[]).forEach(function(ci){ if(ci.como) cont[ci.como]=(cont[ci.como]||0)+1; }); });
+  var ck = Object.keys(cont).sort(function(a,b){return cont[b]-cont[a];});
+  if (ck.length) h += '<div class="card"><div class="sec-label" style="margin-top:0">Como adormece</div><div style="display:flex;gap:6px;flex-wrap:wrap;">'+ck.map(function(x){ var l=(COMO.find(function(y){return y[0]===x;})||[x,x])[1]; return '<span class="badge" style="background:var(--bg);color:var(--txt);">'+l+' · '+cont[x]+'</span>'; }).join('')+'</div></div>';
+  el.innerHTML = h;
+}
+
+/* ───────── modo noite ───────── */
+function aplicarNoite(on){
+  document.documentElement.classList.toggle('noite', !!on);
+  var b = $('btn-noite'); if (b) b.textContent = on ? '☀️' : '🌙';
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = on ? '#0F1115' : '#1E5C3A';
+}
+function alternarNoite(){
+  var on = !document.documentElement.classList.contains('noite'); aplicarNoite(on);
+  try { localStorage.setItem('rk_noite', on?'1':'0'); } catch(e){}
+}
+(function(){ var on = false; try { on = localStorage.getItem('rk_noite')==='1'; } catch(e){} aplicarNoite(on); })();
+
+/* ───────── ganchos: renderAll, abas, modais ───────── */
+(function(){
+  var ra = renderAll;
+  renderAll = function(){ ra(); safe(renderTimerBar); safe(renderSheet); var s=$('sec-tend'); if(s&&s.classList.contains('on')) safe(renderTend); };
+  window.V2ui.refresh = renderAll;
+  var tabOrig = tab;
+  tab = function(id, el){ tabOrig(id, el); if (id==='tend') renderTend(); };
+})();
+document.querySelectorAll('#modal-sons').forEach(function(m){ m.addEventListener('click',function(e){ if(e.target===m) m.classList.remove('open'); }); });
+
+</script>
+<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.2-fase3 · 2026.12.13c</div>
 </body>
 </html>
