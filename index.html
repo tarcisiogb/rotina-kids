@@ -5819,6 +5819,16 @@ var VAC = [ // [código, idade em meses, nome, dose]
   ['hpv',108,'HPV','dose única']
 ];
 var _vk = null;
+var VAC_PART = [ // adicionais recomendados pela SBIm/SBP (rede particular) — [código, idade em meses, nome, dose, fim da janela em meses]
+  ['menb1',3,'Meningocócica B','1ª dose'],['menb2',5,'Meningocócica B','2ª dose'],['menbr',12,'Meningocócica B','reforço (12 a 15 meses)',24],
+  ['hepa2',18,'Hepatite A','2ª dose (esquema SBIm: 12 e 18 meses)',36],
+  ['acwy2',60,'Meningocócica ACWY','2º reforço (5 a 6 anos)',83],['acwy3',132,'Meningocócica ACWY','reforço (11 a 14 anos)',179],
+  ['hpv2',108,'HPV','2ª dose (SBIm: duas doses)',179],
+  ['dengue1',48,'Dengue (Qdenga)','1ª dose, a partir de 4 anos',null],['dengue2',51,'Dengue (Qdenga)','2ª dose, 3 meses depois',null]
+];
+var _quadro = (function(){ try { return localStorage.getItem('rk_vac_quadro')==='part'?'part':'sus'; } catch(e){ return 'sus'; } })();
+function vacLista(){ return _quadro==='part' ? VAC.concat(VAC_PART).sort(function(a,b){return a[1]-b[1];}) : VAC; }
+function vacQuadro(q){ _quadro=q; try{ localStorage.setItem('rk_vac_quadro',q); }catch(e){} renderVacinas(); renderAlertasGlobais(); }
 function idadeAnos(nasc){ return idadeMeses(nasc)/12; }
 function somaMeses(nasc, m){ var d = new Date(nasc+'T12:00:00'); d.setMonth(d.getMonth()+m); return d; }
 function fmtData(d){ return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}); }
@@ -5832,7 +5842,7 @@ function statusVac(k, v, regs){
   var r = regs.find(function(x){return x.cod===v[0];});
   if (r) return {t:'ok', r:r};
   var due = somaMeses(kidInfo(k).nascimento, v[1]), d = diasAte(due), anos = idadeAnos(kidInfo(k).nascimento);
-  if (d < 0 && anos > 2) return {t:'sem', due:due};
+  if (d < 0 && anos > 2) { if (v[4] && idadeMeses(kidInfo(k).nascimento) <= v[4]) return {t:'proxima', due:due, d:0}; return {t:'sem', due:due}; }
   if (d < 0) return {t:'atrasada', due:due, d:d};
   if (d <= 30) return {t:'proxima', due:due, d:d};
   return {t:'futura', due:due, d:d};
@@ -5847,11 +5857,13 @@ function renderVacinas(){
   if (!kidIds().length) { el.innerHTML=''; return; }
   var k = (escolheKid('renderVacinas'), _vk), regs = (window.ST[k]||{}).vacinas||[], c = kidCor(k);
   var h = escolheKid('renderVacinas');
-  var sts = VAC.map(function(v){ return {v:v, s:statusVac(k,v,regs)}; });
+  var h0 = '<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;"><button class="tela-pill'+(_quadro==='sus'?' on':'')+'" onclick="vacQuadro(\'sus\')">🏥 Calendário SUS</button><button class="tela-pill'+(_quadro==='part'?' on':'')+'" onclick="vacQuadro(\'part\')">⭐ Completo (particular)</button></div>';
+  h += h0;
+  var sts = vacLista().map(function(v){ return {v:v, s:statusVac(k,v,regs)}; });
   var aten = sts.filter(function(x){ return x.s.t==='atrasada'||x.s.t==='proxima'; });
   var ap = sts.filter(function(x){return x.s.t==='ok';}).length;
-  h += '<div class="card" style="border-top:4px solid '+c+';"><div class="badge badge-'+k+'" style="margin-bottom:8px;">'+esc(kidTag(k))+' · '+calcIdade(kidInfo(k).nascimento)+'</div><div style="font-size:13px;color:var(--muted);">'+ap+' de '+VAC.length+' doses do calendário registradas</div>'
-    + '<div style="height:8px;background:var(--grid);border-radius:4px;margin-top:8px;overflow:hidden;"><div style="width:'+Math.round(ap/VAC.length*100)+'%;height:100%;background:'+c+';"></div></div></div>';
+  h += '<div class="card" style="border-top:4px solid '+c+';"><div class="badge badge-'+k+'" style="margin-bottom:8px;">'+esc(kidTag(k))+' · '+calcIdade(kidInfo(k).nascimento)+'</div><div style="font-size:13px;color:var(--muted);">'+ap+' de '+vacLista().length+' doses do calendário registradas</div>'
+    + '<div style="height:8px;background:var(--grid);border-radius:4px;margin-top:8px;overflow:hidden;"><div style="width:'+Math.round(ap/vacLista().length*100)+'%;height:100%;background:'+c+';"></div></div></div>';
   if (aten.length) h += '<div class="sec-label">Atenção</div><div class="card" style="padding:4px 12px;">'+aten.map(function(x){ return vacLinha(k,x.v,x.s); }).join('')+'</div>';
   var grupos = {}; sts.forEach(function(x){ (grupos[x.v[1]] = grupos[x.v[1]] || []).push(x); });
   Object.keys(grupos).map(Number).sort(function(a,b){return a-b;}).forEach(function(m){
@@ -5861,14 +5873,14 @@ function renderVacinas(){
   var outras = regs.filter(function(r){return r.cod==='outra';}).sort(function(a,b){return (b.data||'').localeCompare(a.data||'');});
   h += '<div class="sec-label">Outras vacinas</div><div class="card" style="padding:4px 12px;">'+(outras.length?outras.map(function(r){ return '<button class="vac-lin" onclick="abrirVac(\''+k+'\',\'outra\','+r.id+')"><span class="vac-dot" style="background:var(--green);"></span><span style="flex:1;text-align:left;"><b style="font-size:13px;">'+esc(r.nome||'Vacina')+'</b><br><span style="font-size:11px;color:var(--green);">✓ '+fmtData(new Date(r.data+'T12:00:00'))+'</span></span><span style="color:var(--muted);">›</span></button>'; }).join(''):'<div style="font-size:12px;color:var(--muted);padding:10px 0;">Vacinas da rede particular (meningocócica B, por exemplo) entram aqui.</div>')
     + '<button class="btn btn-sm btn-outline" style="margin:8px 0;" onclick="abrirVac(\''+k+'\',\'outra\')">+ Registrar outra vacina</button></div>';
-  h += '<div style="font-size:11px;color:var(--muted);line-height:1.5;margin:10px 2px;">Calendário de referência: Calendário Nacional de Vacinação 2026 (Ministério da Saúde), rede pública. As datas são indicativas, calculadas pela data de nascimento. Confirme sempre com a caderneta de vacinação e o pediatra.</div>';
+  h += '<div style="font-size:11px;color:var(--muted);line-height:1.5;margin:10px 2px;">'+(_quadro==='part'?'Calendário completo: o do SUS (Calendário Nacional de Vacinação 2026, Ministério da Saúde) mais as vacinas adicionais recomendadas pela SBIm 2026/2027 e pela SBP, que em geral são da rede particular.':'Calendário de referência: Calendário Nacional de Vacinação 2026 (Ministério da Saúde), rede pública.')+' As datas são indicativas, calculadas pela data de nascimento. Confirme sempre com a caderneta de vacinação e o pediatra.</div>';
   el.innerHTML = h;
 }
 var _vc = {};
 function abrirVac(k, cod, id){
   var regs = (window.ST[k]||{}).vacinas||[];
   var r = id ? regs.find(function(x){return x.id===id;}) : regs.find(function(x){return x.cod===cod;});
-  var v = VAC.find(function(x){return x[0]===cod;});
+  var v = VAC.concat(VAC_PART).find(function(x){return x[0]===cod;});
   _vc = { k:k, cod:cod, id: r?r.id:null, data: r?r.data:hoje(), lote: r?r.lote||'':'', obs: r?r.obs||'':'', nome: cod==='outra' ? (r?r.nome||'':'') : (v?v[2]+' · '+v[3]:'') };
   var h = '<button class="modal-close" onclick="fecharModal(\'modal-vac\')">✕</button><div class="modal-title">💉 '+(cod==='outra'?'Outra vacina':esc(_vc.nome))+'</div><div style="font-size:12px;color:var(--muted);margin-bottom:6px;">'+esc(kidNome(k))+'</div>';
   if (cod==='outra') h += '<label>Vacina</label><input type="text" id="vc-nome" value="'+esc(_vc.nome)+'" oninput="_vc.nome=this.value" placeholder="Ex: Meningocócica B, 1ª dose">';
@@ -5953,7 +5965,7 @@ function consApagar(k, id){ window.ST[k].consultas = (window.ST[k].consultas||[]
     var el = document.getElementById('alertas-globais'); if(!el || !window.FAM) return; var h = '';
     kidIds().forEach(function(k){
       var info = kidInfo(k), regs = (window.ST[k]||{}).vacinas||[];
-      var pend = VAC.map(function(v){ return {v:v,s:statusVac(k,v,regs)}; }).filter(function(x){ return x.s.t==='atrasada' || (x.s.t==='proxima' && x.s.d<=7); });
+      var pend = vacLista().map(function(v){ return {v:v,s:statusVac(k,v,regs)}; }).filter(function(x){ return x.s.t==='atrasada' || (x.s.t==='proxima' && x.s.d<=7); });
       if (pend.length) { var atr = pend.filter(function(x){return x.s.t==='atrasada';}).length;
         h += '<div class="alert-banner alert-saude" style="cursor:pointer;" onclick="_vk=\''+k+'\';navTab(\'vacinas\')"><div style="flex:1;font-size:13px;">💉 <b>'+esc(kidNome(k))+'</b>: '+(atr?atr+' dose(s) de vacina atrasada(s)':'vacina chegando')+(pend.length>atr?(atr?' e ':' · ')+(pend.length-atr)+' nos próximos 7 dias':'')+'. Toque para ver.</div></div>'; }
       ((window.ST[k]||{}).consultas||[]).forEach(function(c){ if (c.feita) return; var t = new Date(c.quando).getTime(), d = t-Date.now();
@@ -6086,28 +6098,29 @@ function renderTend(){
   if (_tdMode==='c') h += '<div style="display:flex;gap:8px;margin-bottom:12px;"><div style="flex:1;"><label style="margin-top:0">De</label><input type="date" id="td-de" value="'+esc(_tdFrom)+'" onchange="tdDatas()"></div><div style="flex:1;"><label style="margin-top:0">Até</label><input type="date" id="td-ate" value="'+esc(_tdTo)+'" onchange="tdDatas()"></div></div>';
   h += '<div style="margin-bottom:12px;"><div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Como contar o sono de cada dia</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="tela-pill'+(_tdModo==='relogio'?' on':'')+'" onclick="tdModo(\'relogio\')">🕛 Por dia (0h–24h)</button><button class="tela-pill'+(_tdModo==='ciclo'?' on':'')+'" onclick="tdModo(\'ciclo\')">🌙 Por ciclo</button></div><div style="font-size:11px;color:var(--muted);margin-top:4px;">'+(_tdModo==='ciclo'?'A noite inteira conta no dia em que começou a dormir.':'O sono é dividido à meia-noite: cada dia mostra só as horas dormidas entre 0h e 24h.')+'</div></div>';
   var comDados = D.filter(function(d){return d.total!=null;}), tots = D.map(function(d){return d.total;}), napsN = D.map(function(d){return d.naps.length;}), todasJan = [].concat.apply([], D.map(function(d){return d.jan;}));
+  var NP = D.some(function(d){return d.naps.length>0;});
   var diaM = mediaArr(comDados.map(function(d){return d.dia;})), noiM = mediaArr(comDados.map(function(d){return d.noite;}));
   var sn = mediaArr(comDados.map(function(d){return d.naps.length;}));
   h += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;">'
     + '<div class="stat-comp"><div class="stat-d">Sono médio/dia</div><div class="td-big" style="color:'+c+'">'+fmtHDec(mediaArr(tots))+'</div></div>'
-    + '<div class="stat-comp"><div class="stat-d">Sonecas/dia</div><div class="td-big" style="color:'+c+'">'+(sn==null?'—':d1(sn))+'</div></div>'
+    + (NP?'<div class="stat-comp"><div class="stat-d">Sonecas/dia</div><div class="td-big" style="color:'+c+'">'+(sn==null?'—':d1(sn))+'</div></div>'
     + '<div class="stat-comp"><div class="stat-d">Janela de despertar</div><div class="td-big" style="color:'+c+'">'+fmtMin(mediaArr(todasJan))+'</div></div>'
-    + '<div class="stat-comp"><div class="stat-d">Soneca média</div><div class="td-big" style="color:'+c+'">'+fmtMin(mediaArr(D.map(function(d){return d.napMed;})))+'</div></div></div>';
+    + '<div class="stat-comp"><div class="stat-d">Soneca média</div><div class="td-big" style="color:'+c+'">'+fmtMin(mediaArr(D.map(function(d){return d.napMed;})))+'</div></div>':'<div class="stat-comp"><div class="stat-d">Noites com despertar</div><div class="td-big" style="color:'+c+'">'+D.filter(function(d){return d.total!=null;}).length+'</div></div>')+'</div>';
   var card = function(t, body){ return '<div class="card"><div class="sec-label" style="margin-top:0">'+t+'</div>'+body+'</div>'; };
   h += '<div class="sec-label">Sono</div>';
   h += card('Sono total por dia', svgLinha(tots, lb, c, fmtHDec, true));
-  h += card('Sono diurno por dia (7h–19h)', svgLinha(D.map(function(d){return d.total!=null?d.dia:null;}), lb, c, fmtHDec, true));
-  h += card('Dia × noite', svgRosca(diaM||0, noiM||0, c));
-  h += card('Duração média das sonecas', svgBarras(D.map(function(d){return d.napMed;}), lb, c, fmtMin)+'<div class="td-media">Sonecas por dia: '+napsN.join(' · ')+'</div>');
+  if (NP) h += card('Sono diurno por dia (7h–19h)', svgLinha(D.map(function(d){return d.total!=null?d.dia:null;}), lb, c, fmtHDec, true));
+  if (NP) h += card('Dia × noite', svgRosca(diaM||0, noiM||0, c));
+  if (NP) h += card('Duração média das sonecas', svgBarras(D.map(function(d){return d.napMed;}), lb, c, fmtMin)+'<div class="td-media">Sonecas por dia: '+napsN.join(' · ')+'</div>');
   var maxN = 0; D.forEach(function(d){ if (d.naps.length>maxN) maxN=d.naps.length; }); maxN = Math.min(maxN,8);
   var mat = D.map(function(d){ var r=[]; for (var i=0;i<maxN;i++) r.push(d.naps[i]||0); return r; }), ordl = []; for (var oi=0;oi<maxN;oi++) ordl.push([(oi+1)+'ª soneca', COR_ORDEM[oi]]);
-  h += card('Sonecas por ordem no dia', maxN?svgEmpilhado(mat, lb, COR_ORDEM, fmtMin)+legenda(ordl):'<div class="empty" style="padding:14px 0;"><p>Sem sonecas no período.</p></div>');
+  if (NP) h += card('Sonecas por ordem no dia', maxN?svgEmpilhado(mat, lb, COR_ORDEM, fmtMin)+legenda(ordl):'<div class="empty" style="padding:14px 0;"><p>Sem sonecas no período.</p></div>');
   var parts = []; for (var pi=0;pi<maxN;pi++){ parts.push({ v:mat.reduce(function(s,r){return s+r[pi];},0), cor:COR_ORDEM[pi], l:(pi+1)+'ª soneca' }); }
-  h += card('Divisão do tempo de soneca', svgRoscaMulti(parts));
-  h += card('Tempo acordado por dia', svgLinha(D.map(function(d){return d.acordado;}), lb, c, fmtHDec, true));
+  if (NP) h += card('Divisão do tempo de soneca', svgRoscaMulti(parts));
+  if (NP) h += card('Tempo acordado por dia', svgLinha(D.map(function(d){return d.acordado;}), lb, c, fmtHDec, true));
   var maxJ = 0; D.forEach(function(d){ if(d.jan.length>maxJ) maxJ=d.jan.length; }); maxJ = Math.min(maxJ,8);
   var jv = [], jl = []; for (var q=0;q<maxJ;q++){ jv.push(mediaArr(D.map(function(d){return d.jan[q];}))); jl.push((q+1)+'ª'); }
-  h += card('Janelas de despertar (média por ordem)', maxJ?svgBarras(jv, jl, c, fmtMin):'<div class="empty" style="padding:14px 0;"><p>Registre acordou e dormiu para ver as janelas.</p></div>');
+  if (NP) h += card('Janelas de despertar (média por ordem)', maxJ?svgBarras(jv, jl, c, fmtMin):'<div class="empty" style="padding:14px 0;"><p>Registre acordou e dormiu para ver as janelas.</p></div>');
   h += card('Linha do tempo dos dias', comDados.length?svgTimeline(D, c):'<div class="empty" style="padding:14px 0;"><p>Sem dados no período.</p></div>');
   h += card('Hora que acordou', svgLinha(D.map(function(d){return d.acordou;}), lb, c, fmtMinHM));
   h += card('Hora que adormeceu (noite)', svgLinha(D.map(function(d){return d.adormeceu;}), lb, c, fmtMinHM));
@@ -6281,6 +6294,111 @@ function impConfirmar(){
 })();
 
 </script>
-<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.4 · 2026.12.13j</div>
+<script>
+// ═══ Episódios de saúde: resumo, duração, ligação com registros do Bebê e atalho para abrir episódio ═══
+var TIPO_GARG = 'Infecção de garganta';
+var _tipoEmojiOrig = tipoEmoji;
+tipoEmoji = function(t){ return t===TIPO_GARG ? '🗣️' : _tipoEmojiOrig(t); };
+(function(){
+  ['tipo-pills-registro','tipo-pills-edit'].forEach(function(id){
+    var box = document.getElementById(id); if(!box || box.querySelector('[data-garg]')) return;
+    var b = document.createElement('button'); b.className='tipo-pill'; b.setAttribute('data-garg','1'); b.textContent='🗣️ Garganta';
+    b.setAttribute('onclick', (id==='tipo-pills-registro'?'selectTipo':'selectTipoEdit')+"('"+TIPO_GARG+"',this)");
+    var outro = Array.prototype.find.call(box.children, function(x){ return /Outro/.test(x.textContent); });
+    box.insertBefore(b, outro||null);
+  });
+  var sec = document.getElementById('sec-saude');
+  if (sec && !document.getElementById('saude-resumo')) { var d = document.createElement('div'); d.id='saude-resumo'; sec.insertBefore(d, sec.firstChild); }
+  if (!document.getElementById('modal-ep')) { var m = document.createElement('div'); m.className='modal-bg'; m.id='modal-ep'; m.innerHTML='<div class="modal" id="modal-ep-box"></div>'; document.body.appendChild(m); m.addEventListener('click',function(e){ if(e.target===m) m.classList.remove('open'); }); }
+})();
+var DIA = 86400000, _sk = null, _sm = 3;
+var TIPOS_EP = ['Gripe/Resfriado',TIPO_GARG,'Virose','Otite','Outro'];
+function epDias(r){ var a = new Date(r.inicio+'T12:00:00').getTime(), b = r.fim ? new Date(r.fim+'T12:00:00').getTime() : new Date(hoje()+'T12:00:00').getTime(); return Math.max(1, Math.round((b-a)/DIA)+1); }
+function epNome(r){ return r.tipo || r.cond || 'Sem tipo'; }
+function epAbertos(k){ return ((window.ST[k]||{}).doencas||[]).filter(function(d){return !d.fim;}); }
+function epEventos(k, r){
+  var a = new Date(r.inicio+'T00:00:00').getTime(), b = r.fim ? new Date(r.fim+'T23:59:59').getTime() : Date.now()+3600000;
+  return ((window.ST[k]||{}).eventos||[]).filter(function(e){ var t = iso2ms(e.hora); return (e.tipo==='temperatura'||e.tipo==='medicamento') && t>=a && t<=b; }).sort(function(x,y){return y.hora.localeCompare(x.hora);});
+}
+function epMedia(k, nome){ var l = ((window.ST[k]||{}).doencas||[]).filter(function(r){ return r.fim && epNome(r)===nome; }); return l.length>=2 ? l.reduce(function(s,r){return s+epDias(r);},0)/l.length : null; }
+function skSet(i){ _sk=i; renderSaudeResumo(); } function smSet(n){ _sm=n; renderSaudeResumo(); }
+function renderSaudeResumo(){
+  var el = $('saude-resumo'); if(!el) return; var ids = kidIds(); if(!ids.length){ el.innerHTML=''; return; }
+  if (!_sk || ids.indexOf(_sk)<0) _sk = ids[0];
+  var k = _sk, c = kidCor(k), h = '';
+  var corte = new Date(); corte.setMonth(corte.getMonth()-_sm); var cIso = isoDia(corte);
+  var todos = (window.ST[k]||{}).doencas||[], eps = todos.filter(function(r){ return (r.inicio||'')>=cIso; });
+  h += '<div class="sec-label">Resumo de saúde</div>';
+  if (ids.length>1) h += '<div class="sheet-kids" style="padding:0 0 10px;">'+ids.map(function(i){ return '<button class="tela-pill'+(i===k?' on':'')+'" style="'+(i===k?'background:'+kidCor(i)+';border-color:'+kidCor(i)+';color:#fff;':'')+'" onclick="skSet(\''+i+'\')">'+esc(kidNome(i))+'</button>'; }).join('')+'</div>';
+  h += '<div style="display:flex;gap:6px;margin-bottom:10px;">'+[[1,'1 mês'],[3,'3 meses'],[6,'6 meses'],[12,'12 meses']].map(function(p){ return '<button class="tela-pill'+(_sm===p[0]?' on':'')+'" onclick="smSet('+p[0]+')">'+p[1]+'</button>'; }).join('')+'</div>';
+  if (!eps.length) { h += '<div class="card"><div class="empty" style="padding:14px 0;"><p>Nenhum episódio registrado nos últimos '+_sm+' '+(_sm===1?'mês':'meses')+'.</p></div></div>'; el.innerHTML = h; return; }
+  var por = {}; eps.forEach(function(r){ var n = epNome(r); (por[n]=por[n]||[]).push(r); });
+  var nomes = Object.keys(por).sort(function(a,b){return por[b].length-por[a].length;});
+  var diasTot = eps.reduce(function(s,r){return s+epDias(r);},0);
+  h += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;"><div class="stat-comp"><div class="stat-d">Episódios</div><div class="td-big" style="color:'+c+'">'+eps.length+'</div></div><div class="stat-comp"><div class="stat-d">Dias doente</div><div class="td-big" style="color:'+c+'">'+diasTot+'</div></div></div>';
+  h += '<div class="card"><div class="sec-label" style="margin-top:0">Por tipo</div>'+nomes.map(function(n){
+    var l = por[n], ds = l.map(epDias), md = ds.reduce(function(s,x){return s+x;},0)/ds.length, mx = Math.max.apply(null,ds);
+    return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);"><div style="font-size:20px;">'+tipoEmoji(n)+'</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">'+esc(n)+'</div><div style="font-size:11px;color:var(--muted);">duração média '+(Math.round(md*10)/10+'').replace('.',',')+' dia(s) · mais longo '+mx+' dia(s)</div></div><div style="font-size:22px;font-weight:700;color:'+c+';">'+l.length+'×</div></div>';
+  }).join('')+'</div>';
+  var lg = []; todos.forEach(function(r){ if(!r.inicio) return; var m = epMedia(k, epNome(r)), d = epDias(r); if (m && d > Math.max(m*1.5, m+2)) lg.push({r:r,m:m,d:d}); });
+  lg = lg.filter(function(x){ return (x.r.inicio||'')>=cIso; });
+  if (lg.length) h += '<div class="card" style="background:var(--amber-l);"><div style="font-size:13px;line-height:1.6;">'+lg.map(function(x){ return (x.r.fim?'':'Em curso: ')+'<b>'+esc(epNome(x.r))+'</b> de '+fmtDate(x.r.inicio)+' '+(x.r.fim?'durou':'já tem')+' '+x.d+' dias, acima do normal para '+esc(kidNome(k))+' (média '+(Math.round(x.m*10)/10+'').replace('.',',')+' dias). Vale conversar com o pediatra se continuar.'; }).join('<br>')+'</div></div>';
+  var meses = [], hojeD = new Date(); for (var i=5;i>=0;i--){ var d = new Date(hojeD.getFullYear(), hojeD.getMonth()-i, 1); meses.push({ k:d.getFullYear()+'-'+pad2(d.getMonth()+1), l:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','') }); }
+  var topo = Object.keys(todos.reduce(function(o,r){ var n=epNome(r); o[n]=(o[n]||0)+1; return o; },{})).sort(function(a,b){ var f=function(n){return todos.filter(function(r){return epNome(r)===n;}).length;}; return f(b)-f(a); }).slice(0,5);
+  var mat = meses.map(function(m){ return topo.map(function(n){ return todos.filter(function(r){ return epNome(r)===n && (r.inicio||'').slice(0,7)===m.k; }).length; }); });
+  if (mat.some(function(r){return r.some(function(x){return x;});})) h += '<div class="card"><div class="sec-label" style="margin-top:0">Episódios por mês</div>'+svgEmpilhado(mat, meses.map(function(m){return m.l;}), COR_ORDEM, function(v){return String(Math.round(v));})+legenda(topo.map(function(n,i){return [n, COR_ORDEM[i%COR_ORDEM.length]];}))+'</div>';
+  el.innerHTML = h;
+}
+(function(){
+  var rdc = renderDoencasChild;
+  renderDoencasChild = function(child){
+    rdc(child);
+    var el = document.getElementById('list-doencas-'+child); if(!el) return;
+    var regs = ((window.ST[child]&&window.ST[child].doencas)||[]).slice().sort(function(a,b){return (b.inicio||'').localeCompare(a.inicio||'');}).slice(0,10);
+    el.querySelectorAll('.sick-card').forEach(function(card,i){
+      var r = regs[i]; if(!r||!r.inicio) return;
+      var ev = epEventos(child, r), m = epMedia(child, epNome(r)), d = epDias(r);
+      var html = '<div style="font-size:12px;margin:2px 0 8px;"><b>'+d+' dia'+(d>1?'s':'')+'</b>'+(r.fim?'':' até agora')+(m?' · média de '+esc(epNome(r))+': '+(Math.round(m*10)/10+'').replace('.',',')+' dias':'')+'</div>';
+      if (ev.length) html += '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.7;"><b>Do registro rápido (Bebê)</b><br>'+ev.map(function(e){ return (e.tipo==='temperatura'?'🌡️ '+String(e.temp).replace('.',',')+' °C':'💊 '+esc(e.nome)+(e.dose?' · '+esc(e.dose):''))+' — '+fmtDT(e.hora); }).join('<br>')+'</div>';
+      var anchor = card.querySelector('div[style*="margin-top:10px"]'); if (anchor) anchor.insertAdjacentHTML('beforebegin', html); else card.insertAdjacentHTML('beforeend', html);
+    });
+  };
+  var rd = renderDoencas;
+  renderDoencas = function(){ rd(); safe(renderSaudeResumo); };
+})();
+/* atalho: febre ou remédio sem episódio aberto → oferecer abrir um */
+var _ep = {};
+function epPergunta(k, hora, motivo){
+  window._epNo = window._epNo || {}; if (window._epNo[k] && Date.now()-window._epNo[k] < 12*3600000) return;
+  _ep = { k:k, hora:hora, tipo:null, motivo:motivo }; renderEpModal(); $('modal-ep').classList.add('open');
+}
+function epTipo(t){ _ep.tipo = _ep.tipo===t?null:t; renderEpModal(); }
+function renderEpModal(){
+  $('modal-ep-box').innerHTML = '<button class="modal-close" onclick="epDepois()">✕</button><div class="modal-title">🏥 Abrir um episódio de saúde?</div>'
+    + '<div style="font-size:13px;line-height:1.5;margin-bottom:8px;">'+esc(_ep.motivo)+' de '+esc(kidNome(_ep.k))+' registrado e não há episódio em curso. Abrir um episódio ajuda a contar quantas vezes adoeceu e quanto cada um durou.</div>'
+    + '<label>Do que se trata?</label>'+pillsHtml(TIPOS_EP.map(function(t){return [t,tipoEmoji(t)+' '+t];}),_ep.tipo,'epTipo')
+    + '<div style="margin-top:16px;display:flex;gap:8px;"><button class="btn btn-primary" onclick="epAbrir()">Abrir episódio</button><button class="btn btn-outline" style="width:auto;" onclick="epDepois()">Agora não</button></div>';
+}
+function epDepois(){ window._epNo = window._epNo||{}; window._epNo[_ep.k]=Date.now(); $('modal-ep').classList.remove('open'); }
+function epAbrir(){
+  var o = window.ST[_ep.k]; o.doencas = o.doencas||[];
+  o.doencas.push({ id:Date.now(), inicio:(_ep.hora||localISOString()).slice(0,10), fim:null, tipo:_ep.tipo||null, cond:'', obs:'', remedios:[], registradoPor:window._userName||null });
+  window.saveState().then(function(){ showToast('✓ Episódio aberto'); $('modal-ep').classList.remove('open'); renderAll(); renderAlertasGlobais(); });
+}
+(function(){
+  var sb = salvarBebe;
+  salvarBebe = function(){
+    var k=_bb.k, t=_bb.tipo, hora=_bb.hora, temp=Number(_bb.temp), antes=((window.ST[k]||{}).eventos||[]).length;
+    sb();
+    var depois=((window.ST[k]||{}).eventos||[]).length; if (depois<=antes) return; // não salvou
+    if (epAbertos(k).length) return;
+    if (t==='temperatura' && temp>=37.8) epPergunta(k, hora, 'Temperatura de '+String(temp.toFixed(1)).replace('.',',')+' °C');
+    else if (t==='medicamento') epPergunta(k, hora, 'Medicamento');
+  };
+  var tb = tab; tab = function(id, el){ tb(id, el); if (id==='saude') safe(renderSaudeResumo); };
+})();
+
+</script>
+<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.5 · 2026.12.13k</div>
 </body>
 </html>
