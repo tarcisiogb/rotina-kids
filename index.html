@@ -6085,18 +6085,66 @@ function svgTimeline(D, cor){
   });
   return s+'</svg>'+legenda([['sono',cor],['mamada','#E76F28']])+'<div class="td-media">Os espaços sem cor entre os blocos são as janelas de despertar.</div>';
 }
+
+var _tdMet = 'total';
+function tdMet(m){ _tdMet = m; renderTend(); }
+var MET_CMP = [
+  ['total','Sono total', function(d){return d.total;}, fmtHDec, true],
+  ['dia','Sono diurno', function(d){return d.total!=null?d.dia:null;}, fmtHDec, true],
+  ['sonecas','Sonecas', function(d){return d.total!=null?d.naps.length:null;}, function(v){return (Math.round(v*10)/10+'').replace('.',',');}, true],
+  ['acordou','Acordou', function(d){return d.acordou;}, fmtMinHM, false],
+  ['dormiu','Dormiu à noite', function(d){return d.adormeceu;}, fmtMinHM, false],
+  ['mamadas','Mamadas', function(d){return d.mam;}, function(v){return (Math.round(v*10)/10+'').replace('.',',');}, true],
+  ['fraldas','Fraldas', function(d){return d.fra;}, function(v){return (Math.round(v*10)/10+'').replace('.',',');}, true]
+];
+function svgLinhaMulti(series, labels, fmt, minZero){
+  var W=320,H=170,pl=30,pr=14,pt=14,pb=26, v=[];
+  series.forEach(function(s){ s.vals.forEach(function(x){ if (x!=null) v.push(x); }); });
+  if (!v.length) return '<div class="empty" style="padding:14px 0;"><p>Sem dados no período.</p></div>';
+  var mn=Math.min.apply(null,v), mx=Math.max.apply(null,v); if (mx===mn){ mx+=1; mn-=1; }
+  var pad=(mx-mn)*0.12; mn = minZero ? Math.max(0,mn-pad) : mn-pad; mx+=pad;
+  var N=labels.length, X=function(i){return pl+(W-pl-pr)*(N===1?0.5:i/(N-1));}, Y=function(x){return pt+(H-pt-pb)*(1-(x-mn)/(mx-mn));};
+  var o='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;">';
+  for (var g=0;g<3;g++){ var gv=mx-(mx-mn)*g/2, gy=pt+(H-pt-pb)*g/2; o+='<line x1="'+pl+'" y1="'+gy+'" x2="'+(W-pr)+'" y2="'+gy+'" class="g-grid" stroke-width="1"/><text x="'+(pl-4)+'" y="'+(gy+3)+'" text-anchor="end" font-size="8" class="g-mut">'+fmt(gv)+'</text>'; }
+  series.forEach(function(s){
+    var cur=[], path='';
+    s.vals.concat([null]).forEach(function(x,i){ if (x!=null) cur.push(X(i).toFixed(1)+' '+Y(x).toFixed(1)); else { if (cur.length>1) path+='<path d="M'+cur.join(' L')+'" fill="none" stroke="'+s.cor+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'; cur=[]; } });
+    o+=path;
+    s.vals.forEach(function(x,i){ if (x!=null) o+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x).toFixed(1)+'" r="2.8" fill="'+s.cor+'"/>'; });
+  });
+  labels.forEach(function(l,i){ if (N>14 && i%Math.ceil(N/7)) return; o+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9" class="g-mut">'+l.split('\n')[0]+'</text>'; });
+  return o+'</svg>';
+}
+function renderComp(ids, n, fim){
+  var DD = {}; ids.forEach(function(i){ DD[i] = dadosDia(i, n, fim); });
+  var lb = DD[ids[0]].map(function(d){return d.label;});
+  var m = MET_CMP.filter(function(x){return x[0]===_tdMet;})[0] || MET_CMP[0];
+  var h = '<div class="sec-label" style="margin-top:0">Comparar crianças</div>';
+  h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">'+MET_CMP.map(function(x){ return '<button class="tela-pill'+(x[0]===m[0]?' on':'')+'" onclick="tdMet(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')+'</div>';
+  var series = ids.map(function(i){ var vals = DD[i].map(m[2]); if (['mamadas','fraldas'].indexOf(m[0])>=0 && !vals.some(function(x){return x>0;})) vals = vals.map(function(){return null;}); return { id:i, nome:kidNome(i), cor:kidCor(i), vals:vals }; });
+  h += '<div class="card"><div class="sec-label" style="margin-top:0">'+m[1]+' por dia</div>'+svgLinhaMulti(series, lb, m[3], m[4])
+    + legenda(series.map(function(s){ var a = mediaArr(s.vals); return [esc(s.nome)+(a!=null?' · média '+m[3](a):' · sem dados'), s.cor]; }))+'</div>';
+  var cab = '<tr><th style="text-align:left;"></th>'+series.map(function(s){ return '<th style="color:'+s.cor+';">'+esc(s.nome)+'</th>'; }).join('')+'</tr>';
+  var lin = MET_CMP.map(function(x){
+    return '<tr><td style="color:var(--muted);">'+x[1]+'</td>'+ids.map(function(i){ var vv = DD[i].map(x[2]); if (['mamadas','fraldas'].indexOf(x[0])>=0 && !vv.some(function(q){return q>0;})) return '<td>—</td>'; var a = mediaArr(vv); return '<td><b>'+(a==null?'—':x[3](a))+'</b></td>'; }).join('')+'</tr>';
+  }).join('');
+  h += '<div class="card"><div class="sec-label" style="margin-top:0">Médias do período</div><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center;">'+cab+lin+'</table></div><div class="td-media">Idades diferentes têm necessidades diferentes — compare a tendência, não só o valor.</div></div>';
+  return h;
+}
 function renderTend(){
   var el = $('tend-conteudo'); if(!el) return;
   var ids = kidIds(); if(!ids.length){ el.innerHTML=''; return; }
-  if (!_tdK || ids.indexOf(_tdK)<0) _tdK = ids.filter(kidBebe)[0] || ids[0];
-  var k = _tdK, c = kidCor(k), n = _tdN, fim = null;
+  if (_tdK==='__cmp' && ids.length<2) _tdK = null;
+  if (!_tdK || (_tdK!=='__cmp' && ids.indexOf(_tdK)<0)) _tdK = ids.filter(kidBebe)[0] || ids[0];
+  var CMP = _tdK==='__cmp', k = CMP ? ids[0] : _tdK, c = kidCor(k), n = _tdN, fim = null;
   if (_tdMode==='c' && _tdFrom && _tdTo) { var a = new Date(_tdFrom+'T00:00:00'), b = new Date(_tdTo+'T00:00:00'); n = Math.min(60, Math.max(1, Math.round((b-a)/86400000)+1)); fim = _tdTo; }
   var D = dadosDia(k, n, fim), lb = D.map(function(d){return d.label;}), h = '';
   var oNum = function(v){ return String(Math.round(v)); }, d1 = function(v){ return String(Math.round(v*10)/10).replace('.',','); };
-  if (ids.length>1) h += '<div class="sheet-kids" style="padding:0 0 10px;">'+ids.map(function(i){ return '<button class="tela-pill'+(i===k?' on':'')+'" style="'+(i===k?'background:'+kidCor(i)+';border-color:'+kidCor(i)+';color:#fff;':'')+'" onclick="tdSet(\''+i+'\')">'+esc(kidNome(i))+'</button>'; }).join('')+'</div>';
+  if (ids.length>1) h += '<div class="sheet-kids" style="padding:0 0 10px;">'+ids.map(function(i){ return '<button class="tela-pill'+(i===k?' on':'')+'" style="'+(i===k?'background:'+kidCor(i)+';border-color:'+kidCor(i)+';color:#fff;':'')+'" onclick="tdSet(\''+i+'\')">'+esc(kidNome(i))+'</button>'; }).join('')+'<button class="tela-pill'+(CMP?' on':'')+'" style="'+(CMP?'background:var(--text,#333);border-color:var(--text,#333);color:var(--bg,#fff);':'')+'" onclick="tdSet(\'__cmp\')">⚖️ Comparar</button></div>';
   h += '<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">'+[[7,'7 dias'],[14,'14 dias'],[30,'30 dias']].map(function(p){ return '<button class="tela-pill'+(_tdMode===p[0]?' on':'')+'" onclick="tdN('+p[0]+')">'+p[1]+'</button>'; }).join('')+'<button class="tela-pill'+(_tdMode==='c'?' on':'')+'" onclick="tdCustom()">📅 Datas</button></div>';
   if (_tdMode==='c') h += '<div style="display:flex;gap:8px;margin-bottom:12px;"><div style="flex:1;"><label style="margin-top:0">De</label><input type="date" id="td-de" value="'+esc(_tdFrom)+'" onchange="tdDatas()"></div><div style="flex:1;"><label style="margin-top:0">Até</label><input type="date" id="td-ate" value="'+esc(_tdTo)+'" onchange="tdDatas()"></div></div>';
   h += '<div style="margin-bottom:12px;"><div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Como contar o sono de cada dia</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="tela-pill'+(_tdModo==='relogio'?' on':'')+'" onclick="tdModo(\'relogio\')">🕛 Por dia (0h–24h)</button><button class="tela-pill'+(_tdModo==='ciclo'?' on':'')+'" onclick="tdModo(\'ciclo\')">🌙 Por ciclo</button></div><div style="font-size:11px;color:var(--muted);margin-top:4px;">'+(_tdModo==='ciclo'?'A noite inteira conta no dia em que começou a dormir.':'O sono é dividido à meia-noite: cada dia mostra só as horas dormidas entre 0h e 24h.')+'</div></div>';
+  if (CMP) { el.innerHTML = h + renderComp(ids, n, fim); return; }
   var comDados = D.filter(function(d){return d.total!=null;}), tots = D.map(function(d){return d.total;}), napsN = D.map(function(d){return d.naps.length;}), todasJan = [].concat.apply([], D.map(function(d){return d.jan;}));
   var NP = D.reduce(function(s,d){return s+d.naps.length;},0) >= Math.max(3, Math.round(D.length*0.15));
   var diaM = mediaArr(comDados.map(function(d){return d.dia;})), noiM = mediaArr(comDados.map(function(d){return d.noite;}));
@@ -6399,6 +6447,6 @@ function epAbrir(){
 })();
 
 </script>
-<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.5 · 2026.12.13l</div>
+<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.6 · 2026.12.14a</div>
 </body>
 </html>
