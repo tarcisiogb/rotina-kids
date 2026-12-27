@@ -1123,7 +1123,8 @@
 
   V2.lerConvite = async (codigo) => {
     codigo = limparCodigo(codigo);
-    if (codigo.length < 8) throw new Error('Código inválido.');
+    if (!codigo) throw new Error('Digite o código do convite (12 letras e números) ou abra o link que você recebeu.');
+    if (codigo.length < 8) throw new Error('Código incompleto. Confira se copiou todos os caracteres.');
     const snap = await getDoc(doc(db, 'convites', codigo));
     if (!snap.exists()) throw new Error('Código não encontrado.');
     const c = snap.data();
@@ -4815,10 +4816,12 @@ async function signOut(){
 // ── ONBOARDING (código de convite) ─────────────────────
 var _onb = { codigo:null, tipo:null, casaId:null, kids:[], legado:false };
 
+try { var _qc = new URLSearchParams(location.search).get('c'); if (_qc) localStorage.setItem('rk_convite', _qc); } catch(e){}
 window.V2ui.onboard = function(){
   var u = window._fbUser || {};
   $('onb-quem').textContent = u.displayName || u.email || '';
   var q = new URLSearchParams(location.search).get('c');
+  try { if (q) localStorage.setItem('rk_convite', q); else q = localStorage.getItem('rk_convite'); } catch(e){}
   if (q) $('onb-codigo').value = q.toUpperCase();
   $('onb-passo1').style.display = 'block'; $('onb-passo2').style.display = 'none';
   $('onb-admin').style.display = window.V2.isAdmin() ? 'block' : 'none';
@@ -6447,6 +6450,6 @@ function epAbrir(){
 })();
 
 </script>
-<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.6 · 2026.12.14a</div>
+<div style="text-align:center;padding:12px 0 4px;font-size:10px;color:var(--muted);letter-spacing:.5px;">v2.6 · 2026.12.27a</div>
 </body>
 </html>
